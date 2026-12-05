@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#7a0f1e;--red2:#4d0813;--green:#0d6b4a;--green2:#094d36;--gold:#f2c14e;--gold2:#c8932a;--cream:#fff6e3;--ink:#3a0a12}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--cream);background:radial-gradient(ellipse at 50% -10%,#a3162b 0%,var(--red) 40%,var(--red2) 100%) fixed;overflow-x:hidden}
+h1,h2,h3,.disp{font-family:'Mountains of Christmas',cursive;font-weight:700;margin:0;letter-spacing:.5px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+#lights{position:fixed;top:0;left:0;right:0;height:46px;z-index:3;pointer-events:none;display:flex;justify-content:space-around;padding-top:6px}
+#lights:before{content:"";position:absolute;left:-10px;right:-10px;top:6px;height:18px;border-bottom:2px solid #1a0508;border-radius:0 0 50% 50%/0 0 100% 100%}
+#lights i{width:12px;height:17px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:12px;animation:tw 2.4s ease-in-out infinite;position:relative}
+@keyframes tw{0%,100%{opacity:.35;filter:brightness(.8)}50%{opacity:1;filter:brightness(1.4);box-shadow:0 0 14px 5px currentColor}}
+#app{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:62px 16px 60px}
+.logo{text-align:center;margin-bottom:14px}
+.logo h1{font-size:44px;color:var(--gold);text-shadow:0 3px 0 var(--red2),0 0 24px rgba(242,193,78,.45);line-height:1}
+.logo p{margin:6px 0 0;opacity:.85}
+.card{background:var(--cream);color:var(--ink);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 0 rgba(0,0,0,.18),0 14px 30px rgba(0,0,0,.3);border:3px solid var(--gold)}
+.card.green{background:linear-gradient(160deg,var(--green),var(--green2));color:var(--cream);border-color:var(--gold)}
+.card h2{font-size:28px;color:var(--red);margin-bottom:8px}
+.card.green h2{color:var(--gold)}
+label{display:block;font-weight:800;margin:12px 0 5px;font-size:15px}
+input,textarea,select{width:100%;font:inherit;font-size:17px;padding:13px 14px;border-radius:14px;border:2px solid #d9c9a6;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(13,107,74,.2)}
+textarea{min-height:110px;resize:vertical}
+.btn{display:block;width:100%;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;padding:16px 18px;border-radius:18px;margin-top:12px;color:var(--ink);background:linear-gradient(180deg,#ffd877,var(--gold2));box-shadow:0 5px 0 #8a5f12,0 10px 18px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5f12}
+.btn.red{background:linear-gradient(180deg,#d6263f,#a3162b);color:#fff;box-shadow:0 5px 0 #5c0a16,0 10px 18px rgba(0,0,0,.25)}
+.btn.green{background:linear-gradient(180deg,#14956a,var(--green));color:#fff;box-shadow:0 5px 0 #063d2a,0 10px 18px rgba(0,0,0,.25)}
+.btn.small{display:inline-block;width:auto;font-size:15px;padding:10px 16px;margin:0;border-radius:14px}
+.btn.ghost{background:transparent;color:inherit;border:2px dashed currentColor;box-shadow:none;opacity:.85}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#f3e3bd;border:2px solid var(--gold2);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
+.chip button{border:0;background:none;font-weight:800;color:var(--red);cursor:pointer;font-size:16px;padding:0 0 0 6px}
+.muted{opacity:.7;font-size:14px}
+.err{background:#fff0ee;border:2px solid #d6263f;color:#7a0f1e;border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:600}
+.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:2px dotted #d9c9a6}
+.person:last-child{border:0}
+.person b{font-size:18px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.pill{background:var(--red);color:var(--gold);border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px}
+.card.green .pill{background:rgba(0,0,0,.25)}
+.wish{list-style:none;padding:0;margin:8px 0 0}
+.wish li{background:#fff;border:2px solid #e6d6b0;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-weight:600}
+.wish li:before{content:"🎁 "}
+/* gift box */
+.giftwrap{text-align:center;padding:10px 0 4px;position:relative}
+.gift{width:150px;height:150px;margin:50px auto 0;position:relative;cursor:pointer;animation:wob 2.2s ease-in-out infinite}
+.gift.open,.gift.still{animation:none}
+@keyframes wob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-4px)}}
+.gift .bx{position:absolute;bottom:0;left:8px;right:8px;height:90px;background:linear-gradient(90deg,#c0182f,#e0364d 50%,#c0182f);border-radius:6px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.15)}
+.gift .bx:after{content:"";position:absolute;left:50%;margin-left:-14px;top:0;bottom:0;width:28px;background:linear-gradient(90deg,#d9a72e,#ffe08a,#d9a72e)}
+.gift .lid{position:absolute;left:0;right:0;bottom:84px;height:34px;background:linear-gradient(90deg,#a3162b,#d12a42 50%,#a3162b);border-radius:8px;transition:transform .8s cubic-bezier(.3,1.6,.5,1);transform-origin:left bottom;z-index:2;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.gift .lid:after{content:"";position:absolute;left:50%;margin-left:-14px;top:0;bottom:0;width:28px;background:linear-gradient(90deg,#d9a72e,#ffe08a,#d9a72e)}
+.gift .bow{position:absolute;left:50%;bottom:116px;margin-left:-26px;width:52px;height:30px;z-index:3;transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+.gift .bow:before,.gift .bow:after{content:"";position:absolute;top:0;width:26px;height:28px;border:6px solid #ffd877;border-radius:50% 50% 50% 0}
+.gift .bow:before{left:0;transform:rotate(-20deg)}
+.gift .bow:after{right:0;border-radius:50% 50% 0 50%;transform:rotate(20deg)}
+.gift.open .lid{transform:translate(-56px,-26px) rotate(-38deg)}
+.gift.open .bow{transform:translate(56px,-34px) rotate(40deg)}
+.glow{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-140px 0 0 -130px;background:radial-gradient(circle,rgba(255,224,138,.9),rgba(255,224,138,0) 65%);opacity:0;transition:opacity .6s;pointer-events:none}
+.open~.glow,.glow.on{opacity:1}
+.reveal-name{font-size:46px;color:var(--red);line-height:1.05;animation:pop .7s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.tap{font-weight:800;color:var(--gold2);margin-top:14px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.4}}
+/* shuffle overlay */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(40,4,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.overlay .shuf{font-family:'Mountains of Christmas',cursive;font-size:52px;color:var(--gold);min-height:64px;text-shadow:0 0 22px rgba(242,193,78,.6)}
+.overlay .hat{font-size:80px;animation:shake .35s infinite}
+@keyframes shake{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) translateY(-8px)}}
+.overlay h2{color:var(--cream);font-size:28px;margin:12px 0}
+.floaty{position:absolute;font-size:34px;animation:fl 1.6s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-26px) rotate(12deg)}}
+/* notes */
+.door{height:10px;border-radius:6px;background:#1a0508;box-shadow:0 8px 18px 2px rgba(255,214,120,.55);margin:14px 6px 0;position:relative;z-index:2}
+.notes{padding:0 4px;min-height:20px;overflow:hidden;padding-top:6px}
+.note{position:relative;background:#fffdf2 repeating-linear-gradient(transparent 0 25px,#e9dfc3 25px 26px);color:#2c1a12;padding:18px 16px 14px;margin:14px 8px;border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.35);font-weight:600;line-height:26px;transform:rotate(var(--r,-1deg));animation:slip .9s cubic-bezier(.2,.9,.3,1.1) both;white-space:pre-wrap;word-break:break-word}
+.note:before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(242,193,78,.7);transform:rotate(-2deg)}
+.note .from{display:block;font-family:'Mountains of Christmas',cursive;font-size:21px;line-height:24px;color:var(--red);margin-bottom:4px}
+.note.mine{background-color:#e6f6ec;margin-left:34px;--r:1.2deg}
+.note.mine .from{color:var(--green)}
+@keyframes slip{0%{transform:translateY(-70px) rotate(calc(var(--r,-1deg) * 4));opacity:0}60%{opacity:1}100%{transform:translateY(0) rotate(var(--r,-1deg))}}
+.idea{background:#fff;border:2px solid #e6d6b0;border-radius:14px;padding:12px;margin-top:10px;color:var(--ink)}
+.idea b{color:var(--red);font-size:18px}
+.idea .pr{float:right;font-weight:800;color:var(--green)}
+.drum{font-size:60px;animation:shake .25s infinite;text-align:center}
+.revcard{background:var(--cream);color:var(--ink);border:3px solid var(--gold);border-radius:18px;padding:14px;margin:10px 0;text-align:center;animation:pop .6s cubic-bezier(.3,1.7,.5,1)}
+.revcard b{font-family:'Mountains of Christmas',cursive;font-size:26px;color:var(--red)}
+.revcard i{font-style:normal;color:var(--green);font-weight:800;margin:0 6px}
+a{color:var(--gold)}
+.hide{display:none!important}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="lights"></div>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+// ---------- atmosphere ----------
+(function(){
+  const L=document.getElementById('lights'),cols=['#ff3b4e','#f2c14e','#27d98f','#fff6e3','#ff3b4e','#f2c14e','#27d98f'];
+  const n=Math.max(10,Math.floor(innerWidth/38));
+  for(let i=0;i<n;i++){const b=document.createElement('i');const c=cols[i%cols.length];b.style.background=c;b.style.color=c;b.style.animationDelay=(i*0.37%2.4)+'s';L.appendChild(b)}
+  const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(let i=0;i<70;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.4+Math.random()*1.2,d:Math.random()*6});
+  (function tick(t){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';
+    for(const f of fl){f.y+=f.s;f.x+=Math.sin(t/1500+f.d)*.5;if(f.y>H){f.y=-5;f.x=Math.random()*W}
+      x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+    requestAnimationFrame(tick)})(0);
+})();
+
+// ---------- tiny helpers ----------
+const app=document.getElementById('app');
+function h(tag,props,...kids){const e=document.createElement(tag);
+  for(const k in (props||{})){const v=props[k];if(v==null||v===false)continue;
+    if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
+  kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(n,a='abcdefghijklmnopqrstuvwxyz0123456789')=>{const u=crypto.getRandomValues(new Uint8Array(n));return [...u].map(b=>a[b%a.length]).join('')};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const rupees=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const prettyDate=d=>{if(!d)return'';const t=new Date(d+'T00:00:00');return isNaN(t)?d:t.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function logo(sub){return h('div',{class:'logo'},h('h1',null,'🎅 Secret Santa'),h('p',null,sub||'Shh… it\'s a secret.'))}
+let cleanups=[];
+function resetView(){cleanups.forEach(f=>{try{f&&f()}catch(e){}});cleanups=[];app.replaceChildren()}
+
+// ---------- crypto (assignments are sealed with a key that lives only in each private link) ----------
+const enc=new TextEncoder(),dec=new TextDecoder();
+async function aesKey(secret){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode(secret)),'AES-GCM',false,['encrypt','decrypt'])}
+async function seal(obj,secret){const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(secret),enc.encode(JSON.stringify(obj))));
+  const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);return btoa(String.fromCharCode(...all))}
+async function unseal(b64,secret){const all=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},await aesKey(secret),all.slice(12))))}
+
+// ---------- Supabase (REST, publishable key only) ----------
+const CFG=window.SS_CONFIG||{};
+const REST=(CFG.SUPABASE_URL||'').replace(/\/$/,'')+'/rest/v1';
+async function sb(path,o={}){
+  const hd={apikey:CFG.SUPABASE_KEY,'Content-Type':'application/json'};
+  if((CFG.SUPABASE_KEY||'').startsWith('eyJ'))hd.Authorization='Bearer '+CFG.SUPABASE_KEY;
+  if(o.prefer)hd.Prefer=o.prefer;
+  const r=await fetch(REST+path,{method:o.method||'GET',headers:hd,body:o.body?JSON.stringify(o.body):undefined});
+  if(!r.ok)throw new Error(await r.text());
+  const t=await r.text();return t?JSON.parse(t):null}
+const q=encodeURIComponent;
+const nev=r=>r&&{eid:r.id,name:r.name,budget:r.budget,date:r.date,status:r.status,hostBlob:r.host_blob};
+const npe=r=>r&&{id:r.id,name:r.name,wishlist:r.wishlist||[],sealedTo:r.sealed_to||'',sealedFrom:r.sealed_from||''};
+const getEvent=async eid=>nev((await sb(`/events?id=eq.${q(eid)}&select=*`))[0]);
+const putEvent=e=>sb('/events',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:e});
+const patchEvent=(eid,o)=>sb(`/events?id=eq.${q(eid)}`,{method:'PATCH',prefer:'return=minimal',body:o});
+const putPeople=rows=>sb('/people',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:rows});
+const getPeople=async eid=>(await sb(`/people?event_id=eq.${q(eid)}&select=*`)).map(npe);
+const getPerson=async(eid,pid)=>npe((await sb(`/people?event_id=eq.${q(eid)}&id=eq.${q(pid)}&select=*`))[0]);
+const patchPerson=(eid,pid,o)=>sb(`/people?event_id=eq.${q(eid)}&id=eq.${q(pid)}`,{method:'PATCH',prefer:'return=minimal',body:o});
+const getMsgs=t=>sb(`/msgs?thread=eq.${q(t)}&select=*&order=ts.asc`);
+const addMsg=m=>sb('/msgs',{method:'POST',prefer:'return=minimal',body:m});
+function poll(fn,cb,ms=4000){let stop=false,last='\u0000';
+  const run=async()=>{if(stop)return;try{const d=await fn();const j=JSON.stringify(d);if(j!==last){last=j;cb(d)}}catch(e){}};
+  run();const t=setInterval(run,ms);return()=>{stop=true;clearInterval(t)}}
+async function ai(mode,payload){const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,...payload})});
+  if(!r.ok)throw new Error('ai');return r.json()}
+// host identity: no sign-in. Each event has a host secret kept in this browser (and in the host link).
+const HK='ss-host-events';
+const hostList=()=>{try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){return[]}};
+const hostRemember=(eid,secret)=>{try{const l=hostList().filter(x=>x.eid!==eid);l.unshift({eid,secret});localStorage.setItem(HK,JSON.stringify(l))}catch(e){}};
+async function loadHostEvent(eid,secret){
+  const e=await getEvent(eid);if(!e||!e.hostBlob)return null;
+  const b=await unseal(e.hostBlob,secret);
+  return{...b,eid,secret,name:e.name,budget:e.budget,date:e.date,created:b.created}}
+async function saveHost(ev){const{eid,secret,name,budget,date,...rest}=ev;await patchEvent(eid,{host_blob:await seal(rest,secret)})}
+
+// ---------- the draw ----------
+function makeDraw(people,blocked){
+  const n=people.length,bl=new Set(blocked.map(x=>x));
+  const ok=(a,b)=>a!==b&&!bl.has(people[a].pid+'|'+people[b].pid)&&!bl.has(people[b].pid+'|'+people[a].pid);
+  const allowed=people.map((_,i)=>people.map((_,j)=>j).filter(j=>ok(i,j)));
+  const matchTo=Array(n).fill(-1);
+  let seen;
+  const tryG=i=>{for(const j of shuffle(allowed[i])){if(seen[j])continue;seen[j]=1;if(matchTo[j]<0||tryG(matchTo[j])){matchTo[j]=i;return true}}return false};
+  for(const i of shuffle(people.map((_,i)=>i))){
+    seen=Array(n).fill(0);
+    if(!tryG(i)){
+      const T=[...seen.keys()].filter(j=>seen[j]);
+      const S=[i,...T.map(j=>matchTo[j])];
+      const sn=S.map(k=>people[k].name),tn=T.map(k=>people[k].name);
+      let why;
+      if(!T.length)why=`${people[i].name} isn't allowed to give to anyone, because of the blocked pairs.`;
+      else why=`${list(sn)} ${sn.length>1?'can all only':'can only'} give to ${list(tn)} — that's ${sn.length} ${sn.length>1?'givers':'giver'} for just ${tn.length} ${tn.length>1?'people':'person'} to receive.`;
+      return{ok:false,why}
+    }
+  }
+  const to=Array(n);matchTo.forEach((g,r)=>to[g]=r);
+  return{ok:true,to}
+}
+
+// ---------- routing ----------
+const MEHASH=/^#me-([a-z0-9]+)-([a-z0-9]+)-([a-z0-9]+)$/;
+const HOSTHASH=/^#host-([a-z0-9]+)-([a-z0-9]+)$/;
+async function route(){
+  resetView();
+  if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY){app.append(logo(),h('div',{class:'card'},h('h2',null,'Almost ready'),h('p',null,'Add your Supabase URL and publishable key to config.js, then redeploy.')));return}
+  const m=location.hash.match(MEHASH);
+  if(m)return renderMe(m[1],m[2],m[3]);
+  const hh=location.hash.match(HOSTHASH);
+  if(hh){try{const ev=await loadHostEvent(hh[1],hh[2]);if(ev){hostRemember(hh[1],hh[2]);history.replaceState(null,'',location.pathname);return renderEvent(ev)}}catch(e){}}
+  renderHome();
+}
+addEventListener('hashchange',route);
+route();
+
+// ================= HOST =================
+async function renderHome(){
+  resetView();app.append(logo('Run a fair, private gift draw for your team or family.'));
+  const box=h('div');app.append(box);
+  box.append(h('button',{class:'btn',onclick:renderNew},'🎄  Start a new Secret Santa'));
+  const evs=(await Promise.all(hostList().map(x=>loadHostEvent(x.eid,x.secret).catch(()=>null)))).filter(Boolean);
+  if(evs.length){const c=h('div',{class:'card'},h('h2',null,'Your events'));
+    evs.forEach(e=>c.append(h('div',{class:'person'},h('div',null,h('b',null,e.name),h('div',{class:'muted'},`${e.people.length} people · ${rupees(e.budget)}`)),
+      h('button',{class:'btn small green',onclick:()=>renderEvent(e)},'Open'))));
+    box.append(c,h('p',{class:'muted center'},'Events are remembered in this browser. Bookmark your host link on an event page to open it elsewhere.'))}
+}
+
+function parseNames(t){const seen=new Set(),out=[];
+  t.split(/[\n,]+/).map(s=>s.trim().replace(/\s+/g,' ').slice(0,40)).filter(Boolean).forEach(n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(n)}});return out}
+
+function renderNew(){
+  resetView();app.append(logo('Set the stage.'));
+  let blocked=[];
+  const name=h('input',{placeholder:'e.g. Office Secret Santa 2026',maxlength:60});
+  const budget=h('input',{type:'number',inputmode:'numeric',placeholder:'500',min:'1'});
+  const date=h('input',{type:'date'});
+  const names=h('textarea',{placeholder:'Asha\nRohan\nMeera\nKabir\n(one per line, or separated by commas)'});
+  const selA=h('select'),selB=h('select'),chips=h('div',{class:'chips'}),err=h('div',{class:'err hide'});
+  const fill=()=>{const ns=parseNames(names.value);[selA,selB].forEach(s=>{const cur=s.value;s.replaceChildren(h('option',{value:''},'Choose…'),...ns.map(n=>h('option',{value:n},n)));s.value=ns.includes(cur)?cur:''});
+    blocked=blocked.filter(([a,b])=>ns.includes(a)&&ns.includes(b));paint()};
+  const paint=()=>{chips.replaceChildren(...blocked.map(([a,b],i)=>h('span',{class:'chip'},`${a} ✕ ${b}`,h('button',{onclick:()=>{blocked.splice(i,1);paint()}},'×'))))};
+  names.addEventListener('input',fill);fill();
+  const addBlock=()=>{const a=selA.value,b=selB.value;if(!a||!b||a===b)return;
+    if(!blocked.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))blocked.push([a,b]);selA.value=selB.value='';paint()};
+  const go=h('button',{class:'btn red'},'Create event 🎁');
+  go.addEventListener('click',async()=>{
+    const ns=parseNames(names.value),bg=Number(budget.value);
+    const bad=!name.value.trim()?'Give your event a name.':!(bg>0)?'Add a gift budget in rupees.':!date.value?'Pick the gift date.':ns.length<3?'Add at least 3 people — one name per line.':'';
+    if(bad){err.textContent=bad;err.classList.remove('hide');return}
+    go.disabled=true;go.textContent='Wrapping…';
+    try{
+      const eid=rnd(8);
+      const people=ns.map(n=>({pid:rnd(6),name:n,key:rnd(20)}));
+      const idOf=n=>people.find(p=>p.name===n).pid;
+      const secret=rnd(24);
+      const ev={eid,secret,name:name.value.trim(),budget:bg,date:date.value,created:Date.now(),people,blocked:blocked.map(([a,b])=>idOf(a)+'|'+idOf(b)),drawn:false};
+      await putEvent({id:eid,name:ev.name,budget:bg,date:ev.date,status:'open',host_blob:await seal({people,blocked:ev.blocked,drawn:false,created:ev.created},secret)});
+      await putPeople(people.map(p=>({event_id:eid,id:p.pid,name:p.name,wishlist:[],sealed_to:'',sealed_from:''})));
+      hostRemember(eid,secret);
+      renderEvent(ev);
+    }catch(e){go.disabled=false;go.textContent='Create event 🎁';err.textContent='Couldn\'t save the event. Please try again.';err.classList.remove('hide')}
+  });
+  app.append(
+    h('div',{class:'card'},h('h2',null,'The basics'),
+      h('label',null,'Event name'),name,h('label',null,'Gift budget (₹)'),budget,h('label',null,'Gift date'),date),
+    h('div',{class:'card'},h('h2',null,'Who\'s playing?'),h('p',{class:'muted'},'Paste the names. Everyone gets their own secret link.'),names),
+    h('div',{class:'card'},h('h2',null,'Who can\'t draw each other?'),h('p',{class:'muted'},'Couples, same team… optional.'),
+      h('div',{class:'row'},selA,h('span',null,'✕'),selB),h('button',{class:'btn small green',style:'margin-top:10px',onclick:addBlock},'+ Block this pair'),chips),
+    err,go,h('button',{class:'btn ghost',onclick:renderHome},'← Back'));
+}
+
+function renderEvent(ev){
+  resetView();app.append(logo(ev.name));
+  const base=location.href.split('#')[0];
+  const linkOf=p=>`${ev.base||base}#me-${ev.eid}-${p.pid}-${p.key}`;
+  const head=h('div',{class:'card'},h('div',{class:'meta'},h('span',{class:'pill'},'Budget '+rupees(ev.budget)),h('span',{class:'pill'},'🗓 '+prettyDate(ev.date)),h('span',{class:'pill'},ev.people.length+' people')));
+  app.append(head);
+  const err=h('div',{class:'err hide'});
+
+  if(!ev.drawn){
+    head.append(h('div',{class:'chips'},ev.people.map(p=>h('span',{class:'chip'},p.name))));
+    const btn=h('button',{class:'btn red',style:'font-size:22px;padding:20px'},'🎲  Run the draw');
+    btn.addEventListener('click',()=>doDraw(ev,err,btn));
+    app.append(err,btn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
+    return}
+
+  const links=h('div',{class:'card'},h('h2',null,'Secret links'),h('p',{class:'muted'},'Send each person their own link. Only they should open it — not even you can see who drew whom.'));
+  ev.people.forEach(p=>{
+    const b=h('button',{class:'btn small green'},'Copy link');
+    b.addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(linkOf(p));b.textContent='Copied ✓'}
+      catch(e){b.replaceWith(h('input',{readonly:'',value:linkOf(p),onfocus:e=>e.target.select()}))}
+      setTimeout(()=>{b.textContent='Copy link'},1800)});
+    links.append(h('div',{class:'person'},h('b',null,p.name),b))});
+  const baseIn=h('input',{value:ev.base||base,onchange:async e=>{ev.base=e.target.value.trim().split('#')[0];await saveHost(ev)}});
+  links.append(h('details',{style:'margin-top:10px'},h('summary',{class:'muted'},'Links look wrong?'),h('p',{class:'muted'},'Paste this app\'s own web address here and copy again.'),baseIn));
+  const stage=h('div');
+  const rev=h('button',{class:'btn',style:'font-size:22px;padding:20px'},'🥁  Reveal day');
+  rev.addEventListener('click',()=>{rev.classList.add('hide');redoBtn.classList.add('hide');reveal(ev,stage)});
+  let armed=false;
+  const redoBtn=h('button',{class:'btn ghost',onclick:e=>{if(!armed){armed=true;e.target.textContent='Tap again — old links will lose their match';setTimeout(()=>{armed=false;e.target.textContent='Redo the draw'},4000)}else{ev.drawn=false;renderEvent(ev);}}},'Redo the draw');
+  const hostLink=`${base}#host-${ev.eid}-${ev.secret}`;
+  const hl=h('button',{class:'btn small ghost',style:'margin-top:12px',onclick:async e=>{try{await navigator.clipboard.writeText(hostLink);e.target.textContent='Host link copied ✓'}catch(_){e.target.replaceWith(h('input',{readonly:'',value:hostLink,onfocus:x=>x.target.select()}))}}},'Copy my host link (keep it private!)');
+  links.append(hl);
+  app.append(links,rev,stage,redoBtn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
+}
+
+async function doDraw(ev,err,btn){
+  err.classList.add('hide');
+  const res=makeDraw(ev.people,ev.blocked);
+  if(!res.ok){err.replaceChildren(h('b',null,'No fair draw is possible. '),res.why,' Try removing a blocked pair, or add more people, then run the draw again.');err.classList.remove('hide');return}
+  btn.disabled=true;
+  const ov=h('div',{class:'overlay'},h('span',{class:'floaty',style:'left:12%;top:18%'},'🎁'),h('span',{class:'floaty',style:'right:14%;top:24%;animation-delay:.4s'},'⭐'),h('span',{class:'floaty',style:'left:20%;bottom:16%;animation-delay:.8s'},'🎄'),h('span',{class:'floaty',style:'right:18%;bottom:20%;animation-delay:.2s'},'🔔'),
+    h('div',{class:'hat'},'🎩'),h('h2',null,'Shuffling the names…'));
+  const shuf=h('div',{class:'shuf'});ov.append(shuf);document.body.append(ov);
+  const tick=setInterval(()=>{shuf.textContent=ev.people[Math.floor(Math.random()*ev.people.length)].name},90);
+  try{
+    const work=(async()=>{
+      const sealed=await Promise.all(ev.people.map(async(p,i)=>{
+        const r=ev.people[res.to[i]],thread=rnd(12);
+        return{p,r,thread,to:await seal({to:r.pid,toName:r.name,thread},p.key)}}));
+      // receiver blobs
+      for(const s of sealed){const giver=sealed.find(x=>x.r.pid===s.p.pid);
+        s.from=await seal({from:giver.p.name,thread:giver.thread},s.p.key)}
+      await putPeople(sealed.map(s=>({event_id:ev.eid,id:s.p.pid,name:s.p.name,sealed_to:s.to,sealed_from:s.from})));
+      ev.drawn=true;await saveHost(ev);
+      await patchEvent(ev.eid,{status:'drawn'});
+    })();
+    await Promise.all([work,sleep(2800)]);
+  }catch(e){clearInterval(tick);ov.remove();btn.disabled=false;err.textContent='The draw couldn\'t be saved. Please try again.';err.classList.remove('hide');return}
+  clearInterval(tick);
+  ov.replaceChildren(h('h2',{style:'font-size:36px;color:var(--gold)'},'It\'s done! 🎉'),
+    giftBox(),h('p',{style:'max-width:300px'},'Everyone has a match. Nobody — not even you — can see who drew whom.'),
+    h('button',{class:'btn',style:'max-width:320px',onclick:()=>{ov.remove();renderEvent(ev)}},'Get the secret links'));
+  setTimeout(()=>ov.querySelector('.gift')?.classList.add('open'),500);
+}
+
+async function reveal(ev,stage){
+  stage.replaceChildren(h('p',{class:'center muted'},'Unwrapping the secrets…'));
+  let pairs;
+  try{
+    const docs=Object.fromEntries((await getPeople(ev.eid)).map(d=>[d.id,d]));
+    pairs=shuffle(await Promise.all(ev.people.map(async p=>({from:p.name,to:(await unseal(docs[p.pid].sealedTo,p.key)).toName}))));
+    await patchEvent(ev.eid,{status:'revealed'});
+  }catch(e){stage.replaceChildren(h('div',{class:'err'},'Couldn\'t open the draw. Please try again.'));return}
+  const out=h('div'),next=h('button',{class:'btn red',style:'font-size:20px'});
+  stage.replaceChildren(out,next);
+  let i=0;
+  const show=async()=>{
+    next.disabled=true;
+    const dr=h('div',{class:'revcard'},h('div',{class:'drum'},'🥁'),h('div',{class:'muted'},'Drumroll…'));
+    out.prepend(dr);await sleep(2200);
+    const p=pairs[i++];
+    dr.replaceChildren(h('b',null,p.from),h('i',null,'🎁 gives to'),h('b',null,p.to));
+    if(i<pairs.length){next.textContent=`Next pair (${i}/${pairs.length}) 🥁`;next.disabled=false}
+    else{next.replaceWith(h('div',{class:'center disp',style:'font-size:30px;color:var(--gold)'},'Merry Christmas! 🎄'))}
+  };
+  next.textContent='Start the drumroll 🥁';next.addEventListener('click',show);
+}
+
+// ================= PARTICIPANT =================
+function giftBox(){return h('div',{class:'giftwrap'},h('div',{class:'gift still'},h('div',{class:'bow'}),h('div',{class:'lid'}),h('div',{class:'bx'})),h('div',{class:'glow on'}))}
+
+async function renderMe(eid,pid,key){
+  app.append(logo());
+  const S={ev:null,me:null,to:null,from:null,matchP:null,out:[],inn:[],seenIds:new Set(),subs:false};
+  const secret=h('div',{class:'card center'},h('h2',null,'Opening your page…'));
+  const top=h('div'),wishCard=h('div'),inCard=h('div',{class:'hide'});
+  app.append(top);
+  const stateErr=m=>top.replaceChildren(h('div',{class:'card'},h('h2',null,'Hmm…'),h('p',null,m)));
+
+  const draw=()=>{
+    const ev=S.ev,me=S.me;if(!ev||!me)return;
+    const name=me.name;
+    const parts=[];
+    if(!S.to){
+      parts.push(h('div',{class:'card center'},h('h2',null,`Hi ${name}!`),h('div',{class:'hat',style:'font-size:64px'},'🎩'),h('p',null,'The names are still in the hat. Check back once your host has run the draw.')));
+    }else{
+      // gift box
+      const opened=(()=>{try{return localStorage.getItem('ss-open-'+pid)==='1'}catch(e){return false}})();
+      const nm=h('div',{class:'hide'});
+      const box=h('div',{class:'giftwrap'},h('div',{class:'gift'+(opened?' open still':'')},h('div',{class:'bow'}),h('div',{class:'lid'}),h('div',{class:'bx'})),h('div',{class:'glow'}),h('div',{class:'tap'},'Tap the gift to open it'));
+      const showName=()=>{box.querySelector('.tap').classList.add('hide');nm.replaceChildren(h('div',{class:'muted',style:'margin-top:8px'},'You are Secret Santa for'),h('div',{class:'reveal-name'},S.to.toName));nm.classList.remove('hide')};
+      const openIt=()=>{const g=box.querySelector('.gift');if(g.classList.contains('open'))return;g.classList.add('open');box.querySelector('.glow').classList.add('on');
+        try{localStorage.setItem('ss-open-'+pid,'1')}catch(e){}setTimeout(showName,800)};
+      box.querySelector('.gift').addEventListener('click',openIt);
+      if(opened){box.querySelector('.glow').classList.add('on');showName()}
+      parts.push(h('div',{class:'card'},h('div',{class:'center'},h('h2',null,`Hi ${name}! 🤫`),box,nm),
+        h('div',{class:'meta',style:'justify-content:center;margin-top:12px'},h('span',{class:'pill'},'Budget '+rupees(ev.budget)),h('span',{class:'pill'},'🗓 '+prettyDate(ev.date)))));
+      parts.push(matchCard());
+      parts.push(outCard());
+    }
+    if(ev.status==='revealed'&&S.from)parts.unshift(h('div',{class:'card green center'},h('h2',null,'🎉 Reveal day!'),h('p',null,'Your Secret Santa was'),h('div',{class:'reveal-name',style:'color:var(--gold)'},S.from.from)));
+    top.replaceChildren(...parts);
+    if(S.from)top.append(inboxCard());
+    top.append(wishlistCard());
+  };
+
+  // ----- cards
+  let wishUl=null;
+  const matchCard=()=>{
+    const w=(S.matchP&&S.matchP.wishlist)||[];
+    wishUl=h('ul',{class:'wish'});paintMatchWish(w);
+    const ideas=h('div'),ibtn=h('button',{class:'btn green'},'✨ Gift ideas');
+    ibtn.addEventListener('click',()=>giftIdeas(ibtn,ideas));
+    return h('div',{class:'card'},h('h2',null,`${S.to.toName}'s wishlist`),wishUl,ibtn,ideas)};
+  const paintMatchWish=w=>{wishUl.replaceChildren(...(w.length?w.map(x=>h('li',null,x)):[h('li',{style:'opacity:.7'},'Nothing on the list yet — send a sneaky question below!')]))};
+
+  async function giftIdeas(btn,out){
+    btn.disabled=true;btn.textContent='Rummaging in the sack…';
+    try{
+      const w=((S.matchP&&S.matchP.wishlist)||[]).filter(Boolean);
+      const r=await ai('ideas',{wishlist:w,budget:S.ev.budget});
+      const arr=(r.ideas||[]).slice(0,3);if(!arr.length)throw 0;
+      out.replaceChildren(...arr.map(i=>h('div',{class:'idea'},h('span',{class:'pr'},rupees(Math.min(Number(i.price)||0,S.ev.budget))),h('b',null,String(i.idea||'Gift idea')),h('div',null,String(i.why||'')))));
+      btn.textContent='✨ More ideas';
+    }catch(e){out.replaceChildren(h('div',{class:'err'},'The elves are napping — try again in a moment.'));btn.textContent='✨ Gift ideas'}
+    btn.disabled=false}
+
+  const noteEl=(m,label,mine)=>{const r=((m.ts||0)%7-3)*.5;
+    return h('div',{class:'note'+(mine?' mine':''),style:`--r:${r}deg;`+(S.seenIds.has(m.id)?'animation:none':'')},h('span',{class:'from'},label),m.text)};
+
+  let outList,inList;
+  const paintOut=()=>{outList.replaceChildren(...S.out.map(m=>noteEl(m,m.dir==='hint'?'You whispered…':S.to.toName+' replied…',m.dir==='hint')));S.out.forEach(m=>S.seenIds.add(m.id))};
+  const paintIn=()=>{inList.replaceChildren(...S.inn.map(m=>noteEl(m,m.dir==='hint'?'Your Secret Santa says…':'You replied…',m.dir==='reply')));S.inn.forEach(m=>S.seenIds.add(m.id));inCard.classList.toggle('hide',false)};
+
+  const composer=(thread,dir,ph,withHelp)=>{
+    const ta=h('textarea',{placeholder:ph,maxlength:500}),send=h('button',{class:'btn red'},'Slip it under the door 🚪'),msg=h('div',{class:'muted center'});
+    send.addEventListener('click',async()=>{const t=ta.value.trim();if(!t)return;send.disabled=true;
+      try{await addMsg({id:crypto.randomUUID(),thread,dir,text:t,ts:Date.now()});ta.value='';msg.textContent='';refreshMsgs&&refreshMsgs()}
+      catch(e){msg.textContent='Couldn\'t send. Try again.'}send.disabled=false});
+    const help=withHelp?h('button',{class:'btn green'},'🪄 Help me word this'):null;
+    if(help)help.addEventListener('click',async()=>{const t=ta.value.trim();if(!t){msg.textContent='Type a rough hint first, then I\'ll make it sneaky.';return}
+      help.disabled=true;help.textContent='Disguising your voice…';msg.textContent='';
+      try{const r=await ai('hint',{text:t});
+        const out=(r.text||'').trim().replace(/^["“]|["”]$/g,'');if(out)ta.value=out;else throw 0}
+      catch(e){msg.textContent='The elves are napping — try again in a moment.'}
+      help.disabled=false;help.textContent='🪄 Help me word this'});
+    return h('div',null,ta,help,send,msg)};
+
+  const outCard=()=>{outList=h('div',{class:'notes'});paintOut();
+    return h('div',{class:'card'},h('h2',null,`Whisper to ${S.to.toName}`),h('p',{class:'muted'},'Send an anonymous hint or question. They can reply — and never learn it\'s you.'),
+      composer(S.to.thread,'hint','e.g. "I\'m someone who steals your snacks…"',true),h('div',{class:'door'}),outList)};
+  const inboxCard=()=>{inList=h('div',{class:'notes'});paintIn();
+    const c=h('div',{class:'card green'},h('h2',null,'📬 Notes for you'),h('p',{style:'opacity:.85;margin:0 0 4px'},'Slipped under your door by someone mysterious.'),h('div',{class:'door'}),inList,
+      composer(S.from.thread,'reply','Reply to your Secret Santa…',false));
+    return c};
+
+  const wishlistCard=()=>{
+    const cur=(S.me.wishlist||[]).slice(0,3);
+    const ins=[0,1,2].map(i=>h('input',{placeholder:['A book I\'d love…','Something cozy…','A little treat…'][i],maxlength:80,value:cur[i]||''}));
+    const save=h('button',{class:'btn green'},'Save my wishlist'),msg=h('div',{class:'muted center'});
+    save.addEventListener('click',async()=>{save.disabled=true;
+      try{await patchPerson(eid,pid,{wishlist:ins.map(i=>i.value.trim()).filter(Boolean)});msg.textContent='Saved ✓ Your Secret Santa can see it.'}
+      catch(e){msg.textContent='Couldn\'t save. Try again.'}save.disabled=false});
+    return h('div',{class:'card'},h('h2',null,'My wishlist'),h('p',{class:'muted'},'Up to 3 things. Your Secret Santa will see them.'),h('div',{style:'display:grid;gap:8px'},ins),save,msg)};
+
+  // ----- data wiring
+  let refreshMsgs=null;
+  const startSubs=()=>{
+    if(S.subs)return;S.subs=true;
+    cleanups.push(poll(()=>getPerson(eid,S.to.to),d=>{S.matchP=d;if(wishUl)paintMatchWish((d&&d.wishlist)||[])}));
+    const pOut=poll(()=>getMsgs(S.to.thread),l=>{S.out=l;if(outList)paintOut()},2500),pIn=poll(()=>getMsgs(S.from.thread),l=>{S.inn=l;if(inList)paintIn()},2500);
+    cleanups.push(pOut,pIn);
+  };
+  cleanups.push(poll(()=>getEvent(eid),async d=>{
+    if(!d)return stateErr('We can\'t find this event. Please check the link with your host.');
+    const was=S.ev&&S.ev.status;S.ev=d;if(S.me&&(!was||was!==d.status))draw()}));
+  cleanups.push(poll(()=>getPerson(eid,pid),async d=>{
+    if(!d)return stateErr('This link doesn\'t look right. Ask your host to send it again.');
+    if(S.to&&d.sealedTo!==S.raw){route();return}
+    const firstSealed=!S.to&&d.sealedTo;
+    S.me=d;S.raw=d.sealedTo;
+    if(firstSealed){
+      try{S.to=await unseal(d.sealedTo,key);S.from=await unseal(d.sealedFrom,key)}
+      catch(e){return stateErr('This link looks incomplete. Ask your host to send it again.')}
+      startSubs();draw();return}
+    if(!S.ev)return;
+    if(!S.to&&!d.sealedTo)draw();
+  }));
+}
+</script>
+</body>
+</html>
