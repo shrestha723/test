@@ -134,11 +134,13 @@ a{color:var(--gold)}
 @keyframes wv{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){#scene *{animation-play-state:paused!important}}
 
-#music{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(36,8,15,.78);backdrop-filter:blur(6px);color:var(--cream);font:600 13px 'DM Sans',sans-serif;letter-spacing:.06em;padding:11px 15px;border-radius:99px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#music{position:fixed;left:14px;top:40px;z-index:30;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(36,8,15,.78);backdrop-filter:blur(6px);color:var(--cream);font:600 13px 'DM Sans',sans-serif;letter-spacing:.06em;padding:11px 15px;border-radius:99px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 #music .ic{font-size:17px;display:inline-block}
 #music.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,185,122,.2),0 8px 20px rgba(0,0,0,.35)}
 #music.on .ic{animation:ring 1s ease-in-out infinite;transform-origin:50% 0}
 @keyframes ring{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.sball{border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffff 0%,#eef3f8 45%,#bccbdd 100%);box-shadow:inset -6px -8px 14px rgba(120,150,190,.45),0 6px 16px rgba(0,0,0,.25);animation:spin 7s linear infinite;opacity:.95}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -186,30 +188,32 @@ a{color:var(--gold)}
   const gift=(c1,c2,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 30 30"><rect x="3" y="12" width="24" height="16" rx="2" fill="${c1}"/><rect x="1" y="8" width="28" height="6" rx="2" fill="${c1}" opacity=".9"/><rect x="13" y="8" width="4" height="20" fill="${c2}"/><path d="M15 8Q9 0 6 4Q4 8 15 8Q26 8 24 4Q21 0 15 8Z" fill="none" stroke="${c2}" stroke-width="2"/></svg>`;
   [[8,'#c62a40','#e6cd96',26,19,0],[30,'#2f6b4f','#f7efe2',22,23,6],[58,'#e6cd96','#c62a40',24,17,3],[80,'#8f2e42','#d8b97a',20,26,11],[92,'#3f6652','#e6cd96',22,21,8]].forEach(g=>{
     html+=`<div class="drop" style="left:${g[0]}%;animation-duration:${g[4]}s;animation-delay:-${g[5]}s;opacity:.85">${gift(g[1],g[2],g[3])}</div>`});
-  // ground: tree, gifts, snowman, kid
+  // big falling snowballs
+  [[14,52,21,0],[38,38,25,9],[63,64,29,4],[84,44,23,13],[48,30,19,16]].forEach(b=>{
+    html+=`<div class="drop" style="left:${b[0]}%;animation-duration:${b[2]}s;animation-delay:-${b[3]}s;top:-${b[1]+20}px"><div class="sball" style="width:${b[1]}px;height:${b[1]}px"></div></div>`});
+  // ground: tree, gifts, plum cakes, snowman
   const lights=[[40,70,'#ff3b4e'],[28,92,'#f2c14e'],[52,96,'#27d98f'],[20,114,'#fff6e3'],[60,116,'#ff3b4e'],[38,112,'#f2c14e'],[44,84,'#27d98f']].map((l,i)=>`<circle class="bulb" cx="${l[0]}" cy="${l[1]}" r="2.4" fill="${l[2]}" style="animation-delay:${(i*.3).toFixed(1)}s"/>`).join('');
   html+=`<svg id="ground" viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice">
     <path d="M0 140Q90 112 190 134T400 124V170H0Z" fill="#fff6e3" opacity=".14"/>
     <path d="M0 154Q120 136 230 152T400 146V170H0Z" fill="#fff6e3" opacity=".12"/>
     <g class="wave"><path d="M40 52L12 98H68Z" fill="#2f6b4f"/><path d="M40 78L8 122H72Z" fill="#2f6b4f"/><path d="M40 100L4 146H76Z" fill="#35785a"/><rect x="36" y="146" width="8" height="10" fill="#6e432b"/>
     <path d="M40 38L43 47H52L45 52L48 61L40 55L32 61L35 52L28 47H37Z" fill="#f2c14e"/>${lights}</g>
-    <g><rect x="86" y="130" width="26" height="22" rx="2" fill="#c62a40"/><rect x="97" y="130" width="4" height="22" fill="#e6cd96"/><path d="M99 130Q92 120 90 125Q89 130 99 130Q109 130 108 125Q106 120 99 130Z" fill="none" stroke="#e6cd96" stroke-width="2"/></g>
-    <g><rect x="116" y="138" width="20" height="14" rx="2" fill="#2f6b4f"/><rect x="124" y="138" width="4" height="14" fill="#f7efe2"/><path d="M126 138Q120 130 118 134Q117 138 126 138Q135 138 134 134Q132 130 126 138Z" fill="none" stroke="#f7efe2" stroke-width="2"/></g>
-    <g><rect x="62" y="140" width="18" height="12" rx="2" fill="#e6cd96"/><rect x="69" y="140" width="4" height="12" fill="#c62a40"/></g>
-    <g class="wave" style="animation-duration:3s"><circle cx="352" cy="136" r="17" fill="#fff6e3"/><circle cx="352" cy="108" r="12.5" fill="#fff6e3"/><circle cx="348" cy="105" r="1.6" fill="#2b1a1c"/><circle cx="356" cy="105" r="1.6" fill="#2b1a1c"/><path d="M352 108L363 111L352 113Z" fill="#e8873a"/><rect x="341" y="94" width="22" height="4" fill="#2b1a1c"/><rect x="345" y="82" width="14" height="13" fill="#2b1a1c"/><path d="M340 118Q352 126 364 118" stroke="#c62a40" stroke-width="4" fill="none"/></g>
-    <g transform="translate(200,78)"><g class="kid">
-      <rect x="14" y="60" width="9" height="14" rx="3" fill="#243b5a"/><rect x="27" y="60" width="9" height="14" rx="3" fill="#243b5a"/>
-      <rect x="12" y="72" width="12" height="5" rx="2.5" fill="#2b1a1c"/><rect x="26" y="72" width="12" height="5" rx="2.5" fill="#2b1a1c"/>
-      <rect x="11" y="38" width="28" height="26" rx="9" fill="#c62a40"/><rect x="11" y="52" width="28" height="3.5" fill="#fff6e3" opacity=".85"/>
-      <path d="M14 44L5 54" stroke="#f6d3b0" stroke-width="5" stroke-linecap="round"/>
-      <g class="arm" style="transform-origin:36px 44px"><path d="M36 44L51 44" stroke="#f6d3b0" stroke-width="5" stroke-linecap="round"/></g>
-      <circle class="ball" cx="52" cy="40" r="4.5" fill="#fff"/>
-      <circle cx="25" cy="22" r="16" fill="#f6d3b0"/>
-      <rect x="13" y="17" width="10" height="3.4" rx="1.7" fill="#1a1010" transform="rotate(-6 18 18)"/><rect x="28" y="17" width="10" height="3.4" rx="1.7" fill="#1a1010" transform="rotate(6 33 18)"/>
-      <circle cx="18" cy="25" r="1.7" fill="#1a1010"/><circle cx="32" cy="25" r="1.7" fill="#1a1010"/>
-      <path d="M16 31Q25 41 34 31Z" fill="#8a2a3d"/><circle cx="12" cy="29" r="3" fill="#f0a39a" opacity=".6"/><circle cx="38" cy="29" r="3" fill="#f0a39a" opacity=".6"/>
-      <path d="M8 14Q24 -12 44 12Z" fill="#c62a40"/><rect x="7" y="10" width="36" height="6" rx="3" fill="#fff6e3"/><circle cx="46" cy="3" r="4.6" fill="#fff6e3"/>
-    </g></g>
+    <g><rect x="80" y="112" width="48" height="40" rx="3" fill="#c62a40"/><rect x="80" y="112" width="48" height="9" rx="3" fill="#a8243a"/><rect x="100" y="112" width="8" height="40" fill="#e6cd96"/><path d="M104 112Q88 90 84 100Q82 112 104 112Q126 112 124 100Q120 90 104 112Z" fill="none" stroke="#e6cd96" stroke-width="4" stroke-linejoin="round"/></g>
+    <g><rect x="132" y="126" width="34" height="26" rx="3" fill="#2f6b4f"/><rect x="132" y="126" width="34" height="6" rx="3" fill="#25583f"/><rect x="146" y="126" width="6" height="26" fill="#f7efe2"/><path d="M149 126Q139 112 135 118Q134 126 149 126Q164 126 163 118Q159 112 149 126Z" fill="none" stroke="#f7efe2" stroke-width="3"/></g>
+    <g><rect x="62" y="136" width="20" height="16" rx="2" fill="#e6cd96"/><rect x="70" y="136" width="4" height="16" fill="#c62a40"/></g>
+    <g><ellipse cx="205" cy="151" rx="38" ry="6" fill="#e6cd96"/><ellipse cx="205" cy="149" rx="34" ry="4.5" fill="#f7efe2"/>
+      <path d="M174 148Q174 116 205 116Q236 116 236 148Z" fill="#5a2a1c"/><path d="M182 134Q184 124 192 122M214 120Q226 124 228 136" stroke="#7d3b28" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+      <circle cx="190" cy="136" r="2" fill="#8a4a2c"/><circle cx="211" cy="130" r="2" fill="#8a4a2c"/><circle cx="222" cy="140" r="2" fill="#8a4a2c"/><circle cx="200" cy="141" r="2" fill="#8a4a2c"/>
+      <path d="M176 133Q205 106 234 133Q228 126 222 134Q216 123 210 134Q204 122 198 134Q192 123 186 134Q181 128 176 133Z" fill="#fff6e3"/>
+      <path d="M205 114Q196 104 189 108Q194 116 205 114ZM205 114Q214 104 221 108Q216 116 205 114Z" fill="#2f6b4f"/><circle cx="203" cy="113" r="3.2" fill="#ff3b4e"/><circle cx="208" cy="112" r="3.2" fill="#ff3b4e"/><circle cx="205.5" cy="109" r="3.2" fill="#d6263f"/></g>
+    <g transform="translate(250,150) scale(.62)"><ellipse cx="0" cy="2" rx="38" ry="6" fill="#e6cd96"/><path d="M-31 0Q-31 -32 0 -32Q31 -32 31 0Z" fill="#5a2a1c"/><path d="M-29 -14Q0 -41 29 -14Q23 -22 17 -14Q11 -25 5 -14Q-1 -26 -7 -14Q-13 -25 -19 -14Q-24 -20 -29 -14Z" fill="#fff6e3"/><circle cx="0" cy="-36" r="4" fill="#ff3b4e"/></g>
+    <g class="wave" style="animation-duration:3.4s"><circle cx="335" cy="130" r="23" fill="#fff6e3"/><circle cx="335" cy="130" r="23" fill="url(#shade)" opacity=".35"/><circle cx="335" cy="95" r="17" fill="#fff6e3"/><circle cx="335" cy="68" r="12.5" fill="#fff6e3"/>
+      <path d="M318 98L296 84M296 84L290 80M296 84L292 90" stroke="#6e432b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M352 98L374 84M374 84L380 80M374 84L378 90" stroke="#6e432b" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="330.5" cy="65" r="1.8" fill="#2b1a1c"/><circle cx="339.5" cy="65" r="1.8" fill="#2b1a1c"/><path d="M335 69L348 72L335 74Z" fill="#e8873a"/><path d="M329 73Q335 78 341 73" stroke="#2b1a1c" stroke-width="1.4" fill="none"/>
+      <circle cx="335" cy="90" r="2" fill="#2b1a1c"/><circle cx="335" cy="100" r="2" fill="#2b1a1c"/><circle cx="335" cy="125" r="2.4" fill="#2b1a1c"/><circle cx="335" cy="136" r="2.4" fill="#2b1a1c"/>
+      <rect x="320" y="52" width="30" height="4.5" rx="2" fill="#2b1a1c"/><rect x="326" y="34" width="18" height="19" rx="2" fill="#2b1a1c"/><rect x="326" y="46" width="18" height="4" fill="#c62a40"/>
+      <path d="M320 78Q335 88 350 78L350 84Q335 94 320 84Z" fill="#c62a40"/><path d="M346 82L352 98L346 98L342 86Z" fill="#a8243a"/></g>
+    <defs><radialGradient id="shade" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#9fb3cc"/></radialGradient></defs>
   </svg>`;
   sc.innerHTML=html;
   const lines=['Ho ho ho!','Merry Christmas!','Shh… who is your match?','Have you been good?','Hint: wishlists help!','Gifts this way →'];
