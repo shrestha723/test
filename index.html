@@ -133,6 +133,12 @@ a{color:var(--gold)}
 .wave{transform-box:fill-box;transform-origin:50% 100%;animation:wv 2.4s ease-in-out infinite alternate}
 @keyframes wv{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){#scene *{animation-play-state:paused!important}}
+
+#music{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(36,8,15,.78);backdrop-filter:blur(6px);color:var(--cream);font:600 13px 'DM Sans',sans-serif;letter-spacing:.06em;padding:11px 15px;border-radius:99px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#music .ic{font-size:17px;display:inline-block}
+#music.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,185,122,.2),0 8px 20px rgba(0,0,0,.35)}
+#music.on .ic{animation:ring 1s ease-in-out infinite;transform-origin:50% 0}
+@keyframes ring{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 </style>
 </head>
 <body>
@@ -595,6 +601,64 @@ async function renderMe(eid,pid,key){
     if(!S.to&&!d.sealedTo)draw();
   }));
 }
+</script>
+<script>
+// ---------- jingle bell music (synthesised; no audio files) ----------
+(function(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const btn=document.createElement('button');btn.id='music';btn.type='button';btn.setAttribute('aria-pressed','false');
+  btn.innerHTML='<span class="ic">🔕</span><span class="tx">Music</span>';
+  document.body.appendChild(btn);
+  if(!AC){btn.style.display='none';return}
+  const F={C:261.63,D:293.66,E:329.63,F:349.23,G:392.0};
+  const L1=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4]];
+  const L2=[['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+  const L4=[['F',1],['F',1],['F',1],['F',1],['F',1],['E',1],['E',1],['E',.5],['E',.5],['G',1],['G',1],['F',1],['D',1],['C',4]];
+  const SONG=[...L1,...L2,...L1,...L4];
+  const BEAT=0.4,GAP=2.2;
+  let ctx=null,master=null,timer=null,on=false;
+  const total=SONG.reduce((a,n)=>a+n[1],0)*BEAT;
+  function bell(f,t,d){
+    [[1,1],[2.76,.45],[5.4,.2],[8.9,.08]].forEach(([m,a])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f*m;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.5,t+.006);
+      g.gain.exponentialRampToValueAtTime(.0008,t+Math.min(d+.9,2.2)/(m>2?2.2:1));
+      o.connect(g);g.connect(master);o.start(t);o.stop(t+2.4)});
+  }
+  let nbuf=null;
+  function shake(t){
+    if(!nbuf){nbuf=ctx.createBuffer(1,ctx.sampleRate*.25,ctx.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),g=ctx.createGain();
+    s.buffer=nbuf;hp.type='highpass';hp.frequency.value=6500;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+.2);
+    s.connect(hp);hp.connect(g);g.connect(master);s.start(t);s.stop(t+.25)}
+  function schedule(start){
+    let t=start;
+    SONG.forEach(([n,b])=>{bell(F[n]*2,t,b*BEAT);t+=b*BEAT});
+    for(let k=0;k<total/(BEAT/2);k++)if(k%2===1||k%4===0)shake(start+k*(BEAT/2));
+    return start+total+GAP}
+  function loop(next){
+    if(!on)return;
+    const end=schedule(next);
+    timer=setTimeout(()=>loop(end),Math.max(500,(end-ctx.currentTime-1.5)*1000));}
+  async function start(){
+    if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.55;
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7000;master.connect(lp);lp.connect(ctx.destination)}
+    if(ctx.state==='suspended')await ctx.resume();
+    on=true;loop(ctx.currentTime+.15);ui()}
+  function stop(){on=false;clearTimeout(timer);if(master){master.gain.cancelScheduledValues(0);}
+    if(ctx){ctx.close();ctx=null;master=null;nbuf=null}ui()}
+  function ui(){btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on);
+    btn.querySelector('.ic').textContent=on?'🔔':'🔕';btn.querySelector('.tx').textContent=on?'Music on':'Music'}
+  btn.addEventListener('click',async()=>{
+    try{if(on){stop();localStorage.setItem('ss-music','0')}else{await start();localStorage.setItem('ss-music','1')}}catch(e){}});
+  // browsers block autoplay: if the visitor had music on before, resume on their first tap/key
+  try{if(localStorage.getItem('ss-music')==='1'){
+    const kick=e=>{if(btn.contains(e.target))return;removeEventListener('pointerdown',kick,true);removeEventListener('keydown',kick,true);if(!on)start().catch(()=>{})};
+    addEventListener('pointerdown',kick,true);addEventListener('keydown',kick,true)}}catch(e){}
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():(on&&ctx.resume())});
+})();
 </script>
 </body>
 </html>
