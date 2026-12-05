@@ -99,12 +99,118 @@ textarea{min-height:110px;resize:vertical}
 a{color:var(--gold)}
 .hide{display:none!important}
 .center{text-align:center}
+
+/* ---------- christmas scene ---------- */
+#scene{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#scene svg{display:block;overflow:visible}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff3d6;animation:tw2 3s ease-in-out infinite}
+@keyframes tw2{0%,100%{opacity:.15}50%{opacity:.9}}
+.moon{position:absolute;right:22px;top:46px;opacity:.85}
+.fly{position:absolute;top:32vh;left:0;width:300px;animation:flyx 38s linear infinite;will-change:transform}
+.flip{animation:flipx 38s steps(1,end) infinite}
+.fly .bob{animation:bob 1.8s ease-in-out infinite}
+@keyframes flyx{0%{transform:translate(-340px,10px)}45%{transform:translate(calc(100vw + 40px),-18px)}50%{transform:translate(calc(100vw + 40px),-18px)}95%{transform:translate(-340px,26px)}100%{transform:translate(-340px,10px)}}
+@keyframes flipx{0%{transform:scaleX(1)}49.9%{transform:scaleX(1)}50%{transform:scaleX(-1)}99.9%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:gal .45s ease-in-out infinite alternate}
+.leg.b{animation-direction:alternate-reverse}
+@keyframes gal{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.bubble{position:absolute;top:-34px;left:60px;background:#fbf5ea;color:#6b1f2e;font:italic 600 17px 'Cormorant Garamond',serif;padding:4px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;animation:say 9.5s ease-in-out infinite}
+.bubble:after{content:"";position:absolute;left:14px;bottom:-6px;border:6px solid transparent;border-top-color:#fbf5ea;border-bottom:0}
+@keyframes say{0%,8%{opacity:0;transform:translateY(6px)}14%,80%{opacity:1;transform:none}90%,100%{opacity:0}}
+.drop{position:absolute;top:-60px;animation:fall linear infinite}
+.drop>svg{animation:sway 4s ease-in-out infinite alternate}
+@keyframes fall{to{transform:translateY(calc(100vh + 80px))}}
+@keyframes sway{from{transform:translateX(-14px) rotate(-8deg)}to{transform:translateX(14px) rotate(8deg)}}
+#ground{position:absolute;left:0;right:0;bottom:0;width:100%;height:170px}
+.kid{transform-box:fill-box;transform-origin:50% 100%;animation:hop 1.3s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-3deg)}}
+.arm{transform-box:view-box;animation:throw 1.3s ease-in-out infinite}
+@keyframes throw{0%,100%{transform:rotate(30deg)}40%{transform:rotate(-70deg)}}
+.ball{animation:lob 2.6s ease-out infinite}
+@keyframes lob{0%,38%{transform:translate(0,0);opacity:0}40%{opacity:1}100%{transform:translate(70px,18px);opacity:0}}
+.bulb{animation:tw2 2s ease-in-out infinite}
+.wave{transform-box:fill-box;transform-origin:50% 100%;animation:wv 2.4s ease-in-out infinite alternate}
+@keyframes wv{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){#scene *{animation-play-state:paused!important}}
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
 <div id="lights"></div>
+<div id="scene"></div>
 <div id="app"></div>
+<script>
+// ---------- christmas scene ----------
+(function(){
+  const sc=document.getElementById('scene');
+  let html='';
+  // stars
+  for(let i=0;i<26;i++)html+=`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*55}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`;
+  // moon
+  html+=`<svg class="moon" width="46" height="46" viewBox="0 0 46 46"><path d="M30 4A20 20 0 1 0 42 32A16 16 0 0 1 30 4Z" fill="#f3e7c9"/></svg>`;
+  // reindeer
+  const deer=(x,nose,delay)=>`<g transform="translate(${x},14)">
+    <g class="leg" style="animation-delay:${delay}s"><rect x="13" y="26" width="3.2" height="15" rx="1.6" fill="#6e432b"/></g>
+    <g class="leg b" style="animation-delay:${delay}s"><rect x="19" y="26" width="3.2" height="15" rx="1.6" fill="#6e432b"/></g>
+    <g class="leg b" style="animation-delay:${delay}s"><rect x="36" y="26" width="3.2" height="15" rx="1.6" fill="#6e432b"/></g>
+    <g class="leg" style="animation-delay:${delay}s"><rect x="42" y="26" width="3.2" height="15" rx="1.6" fill="#6e432b"/></g>
+    <ellipse cx="28" cy="24" rx="19" ry="9" fill="#8a5a3c"/>
+    <circle cx="9" cy="22" r="3.2" fill="#fff6e3"/>
+    <path d="M42 19L50 8L56 11L52 24Z" fill="#8a5a3c"/>
+    <ellipse cx="57" cy="9" rx="7.5" ry="5.6" fill="#8a5a3c"/>
+    <circle cx="63" cy="10" r="2.8" fill="${nose?'#ff3b4e':'#3a2418'}"${nose?' style="filter:drop-shadow(0 0 4px #ff3b4e)"':''}/>
+    <circle cx="57" cy="7" r="1.1" fill="#111"/>
+    <path d="M54 4L52 -4M52 -4L48 -6M52 -4L54 -9M58 3L60 -5M60 -5L64 -7M60 -5L60 -10" stroke="#d8b97a" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  </g>`;
+  const fly=`<div class="fly"><div class="bubble" id="bubble">Ho ho ho!</div><div class="flip"><svg class="bob" width="300" height="86" viewBox="0 0 380 86">
+    <path d="M80 52H340" stroke="#d8b97a" stroke-width="1" opacity=".6"/>
+    ${deer(115,false,0)}${deer(195,false,.12)}${deer(275,true,.24)}
+    <path d="M-2 40Q-2 56 14 56L64 56Q80 56 84 36L78 36Q74 48 64 48L16 48Q8 48 6 36Z" fill="#8f2e42"/>
+    <path d="M-2 40L-2 20Q10 14 18 28L18 40Z" fill="#a8364b"/>
+    <path d="M-6 62H70Q86 62 86 48" stroke="#d8b97a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="8" cy="34" rx="12" ry="10" fill="#8b6b3c"/><path d="M-2 26Q8 20 18 26" stroke="#d8b97a" stroke-width="2" fill="none"/>
+    <circle cx="40" cy="34" r="12" fill="#c62a40"/><rect x="29" y="36" width="22" height="3" fill="#2b1a1c" opacity=".7"/>
+    <circle cx="40" cy="18" r="7" fill="#f6d3b0"/><path d="M33 20Q40 34 47 20Q40 26 33 20Z" fill="#fff6e3"/>
+    <path d="M32 16Q38 -2 52 8L48 16Z" fill="#c62a40"/><rect x="32" y="13" width="17" height="4" rx="2" fill="#fff6e3"/><circle cx="54" cy="8" r="3.6" fill="#fff6e3"/>
+    <circle cx="37" cy="17" r="1" fill="#111"/><circle cx="43" cy="17" r="1" fill="#111"/>
+  </svg></div></div>`;
+  html+=fly;
+  // falling gifts
+  const gift=(c1,c2,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 30 30"><rect x="3" y="12" width="24" height="16" rx="2" fill="${c1}"/><rect x="1" y="8" width="28" height="6" rx="2" fill="${c1}" opacity=".9"/><rect x="13" y="8" width="4" height="20" fill="${c2}"/><path d="M15 8Q9 0 6 4Q4 8 15 8Q26 8 24 4Q21 0 15 8Z" fill="none" stroke="${c2}" stroke-width="2"/></svg>`;
+  [[8,'#c62a40','#e6cd96',26,19,0],[30,'#2f6b4f','#f7efe2',22,23,6],[58,'#e6cd96','#c62a40',24,17,3],[80,'#8f2e42','#d8b97a',20,26,11],[92,'#3f6652','#e6cd96',22,21,8]].forEach(g=>{
+    html+=`<div class="drop" style="left:${g[0]}%;animation-duration:${g[4]}s;animation-delay:-${g[5]}s;opacity:.85">${gift(g[1],g[2],g[3])}</div>`});
+  // ground: tree, gifts, snowman, kid
+  const lights=[[40,70,'#ff3b4e'],[28,92,'#f2c14e'],[52,96,'#27d98f'],[20,114,'#fff6e3'],[60,116,'#ff3b4e'],[38,112,'#f2c14e'],[44,84,'#27d98f']].map((l,i)=>`<circle class="bulb" cx="${l[0]}" cy="${l[1]}" r="2.4" fill="${l[2]}" style="animation-delay:${(i*.3).toFixed(1)}s"/>`).join('');
+  html+=`<svg id="ground" viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 140Q90 112 190 134T400 124V170H0Z" fill="#fff6e3" opacity=".14"/>
+    <path d="M0 154Q120 136 230 152T400 146V170H0Z" fill="#fff6e3" opacity=".12"/>
+    <g class="wave"><path d="M40 52L12 98H68Z" fill="#2f6b4f"/><path d="M40 78L8 122H72Z" fill="#2f6b4f"/><path d="M40 100L4 146H76Z" fill="#35785a"/><rect x="36" y="146" width="8" height="10" fill="#6e432b"/>
+    <path d="M40 38L43 47H52L45 52L48 61L40 55L32 61L35 52L28 47H37Z" fill="#f2c14e"/>${lights}</g>
+    <g><rect x="86" y="130" width="26" height="22" rx="2" fill="#c62a40"/><rect x="97" y="130" width="4" height="22" fill="#e6cd96"/><path d="M99 130Q92 120 90 125Q89 130 99 130Q109 130 108 125Q106 120 99 130Z" fill="none" stroke="#e6cd96" stroke-width="2"/></g>
+    <g><rect x="116" y="138" width="20" height="14" rx="2" fill="#2f6b4f"/><rect x="124" y="138" width="4" height="14" fill="#f7efe2"/><path d="M126 138Q120 130 118 134Q117 138 126 138Q135 138 134 134Q132 130 126 138Z" fill="none" stroke="#f7efe2" stroke-width="2"/></g>
+    <g><rect x="62" y="140" width="18" height="12" rx="2" fill="#e6cd96"/><rect x="69" y="140" width="4" height="12" fill="#c62a40"/></g>
+    <g class="wave" style="animation-duration:3s"><circle cx="352" cy="136" r="17" fill="#fff6e3"/><circle cx="352" cy="108" r="12.5" fill="#fff6e3"/><circle cx="348" cy="105" r="1.6" fill="#2b1a1c"/><circle cx="356" cy="105" r="1.6" fill="#2b1a1c"/><path d="M352 108L363 111L352 113Z" fill="#e8873a"/><rect x="341" y="94" width="22" height="4" fill="#2b1a1c"/><rect x="345" y="82" width="14" height="13" fill="#2b1a1c"/><path d="M340 118Q352 126 364 118" stroke="#c62a40" stroke-width="4" fill="none"/></g>
+    <g transform="translate(200,78)"><g class="kid">
+      <rect x="14" y="60" width="9" height="14" rx="3" fill="#243b5a"/><rect x="27" y="60" width="9" height="14" rx="3" fill="#243b5a"/>
+      <rect x="12" y="72" width="12" height="5" rx="2.5" fill="#2b1a1c"/><rect x="26" y="72" width="12" height="5" rx="2.5" fill="#2b1a1c"/>
+      <rect x="11" y="38" width="28" height="26" rx="9" fill="#c62a40"/><rect x="11" y="52" width="28" height="3.5" fill="#fff6e3" opacity=".85"/>
+      <path d="M14 44L5 54" stroke="#f6d3b0" stroke-width="5" stroke-linecap="round"/>
+      <g class="arm" style="transform-origin:36px 44px"><path d="M36 44L51 44" stroke="#f6d3b0" stroke-width="5" stroke-linecap="round"/></g>
+      <circle class="ball" cx="52" cy="40" r="4.5" fill="#fff"/>
+      <circle cx="25" cy="22" r="16" fill="#f6d3b0"/>
+      <rect x="13" y="17" width="10" height="3.4" rx="1.7" fill="#1a1010" transform="rotate(-6 18 18)"/><rect x="28" y="17" width="10" height="3.4" rx="1.7" fill="#1a1010" transform="rotate(6 33 18)"/>
+      <circle cx="18" cy="25" r="1.7" fill="#1a1010"/><circle cx="32" cy="25" r="1.7" fill="#1a1010"/>
+      <path d="M16 31Q25 41 34 31Z" fill="#8a2a3d"/><circle cx="12" cy="29" r="3" fill="#f0a39a" opacity=".6"/><circle cx="38" cy="29" r="3" fill="#f0a39a" opacity=".6"/>
+      <path d="M8 14Q24 -12 44 12Z" fill="#c62a40"/><rect x="7" y="10" width="36" height="6" rx="3" fill="#fff6e3"/><circle cx="46" cy="3" r="4.6" fill="#fff6e3"/>
+    </g></g>
+  </svg>`;
+  sc.innerHTML=html;
+  const lines=['Ho ho ho!','Merry Christmas!','Shh… who is your match?','Have you been good?','Hint: wishlists help!','Gifts this way →'];
+  let i=0;const b=document.getElementById('bubble');
+  setInterval(()=>{i=(i+1)%lines.length;b.textContent=lines[i]},9500);
+})();
+</script>
 <script src="config.js"></script>
 <script>
 // ---------- atmosphere ----------
