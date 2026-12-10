@@ -555,7 +555,7 @@ async function renderJoin(eid){
   const search=h('input',{placeholder:'Type your name…',autocomplete:'off'});
   const listEl=h('div',{style:'max-height:46vh;overflow:auto;margin-top:12px'}),msg=h('div',{class:'err hide'});
   const paint=()=>{const q=search.value.trim().toLowerCase();
-    const rows=free.filter(p=>!q||p.name.toLowerCase().includes(q)).slice(0,80);
+    const rows=free.filter(p=>!q||p.name.toLowerCase().includes(q));
     listEl.replaceChildren(...(rows.length?rows.map(p=>h('div',{class:'person'},h('b',null,p.name),h('button',{class:'btn small green',onclick:()=>confirmPick(p)},"That's me"))):[h('p',{class:'muted center'},'No unclaimed name matches. If yours is missing, it may already be opened — ask HR.')]))};
   const confirmPick=p=>{
     box.replaceChildren(h('div',{class:'card center'},h('h2',null,`Are you ${p.name}?`),h('p',{class:'muted'},'Once you pick, this name is locked to this phone and nobody else can open it. Pick only your own name!'),
