@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa</title>
+<title>Capslock Secret Santa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--red:#6b1f2e;--red2:#2a0a12;--green:#2f4a3c;--green2:#1f3328;--gold:#d8b97a;--gold2:#a8864a;--cream:#f7efe2;--ink:#2b1a1c;--line:rgba(216,185,122,.45)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{font-family:'DM Sans',system-ui,sans-serif;color:var(--cream);overflow-x:hidden;
+body{font-family:'Outfit',system-ui,sans-serif;color:var(--cream);overflow-x:hidden;
  background:radial-gradient(900px 500px at 15% -5%,rgba(150,60,70,.45),transparent 60%),radial-gradient(800px 600px at 100% 100%,rgba(47,74,60,.55),transparent 60%),linear-gradient(180deg,#3a0f1a 0%,#24080f 100%) fixed}
 body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-h1,h2,h3,.disp{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;margin:0;letter-spacing:.2px}
+h1,h2,h3,.disp{font-family:'Outfit',system-ui,sans-serif;font-weight:600;margin:0;letter-spacing:-.2px}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.7}
 #lights{position:fixed;top:0;left:0;right:0;height:30px;z-index:3;pointer-events:none;display:flex;justify-content:space-around;padding-top:8px}
 #lights:before{content:"";position:absolute;left:0;right:0;top:7px;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
@@ -21,12 +21,13 @@ h1,h2,h3,.disp{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;ma
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1;box-shadow:0 0 10px 3px rgba(216,185,122,.7)}}
 #app{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:54px 18px 70px}
 .logo{text-align:center;margin:10px 0 22px}
-.logo h1{font-size:46px;font-style:italic;color:var(--cream);line-height:1.05;font-weight:500}
+.logo h1{font-size:40px;color:var(--cream);line-height:1.02;font-weight:800;letter-spacing:-.8px;text-wrap:balance}
+.logo img{height:30px;width:auto;display:block;margin:0 auto 16px;opacity:.96}
 .logo h1:after{content:"";display:block;width:56px;height:1px;margin:12px auto 0;background:var(--gold)}
 .logo p{margin:10px 0 0;opacity:.7;font-size:14px;letter-spacing:.14em;text-transform:uppercase}
 .card{background:linear-gradient(180deg,#fbf5ea,#f3e9d8);color:var(--ink);border-radius:20px;padding:22px 20px;margin:16px 0;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(168,134,74,.35)}
 .card.green{background:linear-gradient(160deg,#385a47,var(--green2));color:var(--cream);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px var(--line)}
-.card h2{font-size:28px;color:var(--red);margin-bottom:8px;font-style:italic;font-weight:600}
+.card h2{font-size:26px;color:var(--red);margin-bottom:8px;font-weight:700;letter-spacing:-.3px}
 .card.green h2{color:var(--gold)}
 label{display:block;font-weight:700;margin:14px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#6b5a4c}
 input,textarea,select{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid #d9c9aa;background:#fffaf1;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s}
@@ -70,31 +71,31 @@ textarea{min-height:110px;resize:vertical}
 .gift.open .bow{transform:translate(50px,-16px) rotate(34deg)}
 .glow{position:absolute;left:50%;top:50%;width:280px;height:280px;margin:-150px 0 0 -140px;background:radial-gradient(circle,rgba(216,185,122,.55),rgba(216,185,122,0) 65%);opacity:0;transition:opacity .8s;pointer-events:none}
 .glow.on{opacity:1}
-.reveal-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:52px;color:var(--red);line-height:1.05;animation:pop .8s cubic-bezier(.3,1.4,.5,1)}
+.reveal-name{font-family:'Outfit',system-ui,sans-serif;font-weight:800;font-size:46px;letter-spacing:-1px;color:var(--red);line-height:1.05;animation:pop .8s cubic-bezier(.3,1.4,.5,1)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .tap{font-weight:500;color:var(--gold2);margin-top:16px;letter-spacing:.12em;text-transform:uppercase;font-size:12px;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
 .overlay{position:fixed;inset:0;z-index:20;background:rgba(24,6,11,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-.overlay .shuf{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:54px;color:var(--gold);min-height:66px}
+.overlay .shuf{font-family:'Outfit',system-ui,sans-serif;font-size:54px;color:var(--gold);min-height:66px}
 .overlay .hat{font-size:64px;animation:shake .5s infinite}
 @keyframes shake{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-6px)}}
-.overlay h2{color:var(--cream);font-size:28px;margin:12px 0;font-style:italic}
+.overlay h2{color:var(--cream);font-size:28px;margin:12px 0;}
 .floaty{position:absolute;font-size:24px;opacity:.6;animation:fl 3s ease-in-out infinite}
 @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
 .door{height:3px;border-radius:3px;background:#120408;box-shadow:0 6px 18px 2px rgba(216,185,122,.4);margin:16px 6px 0;position:relative;z-index:2}
 .notes{padding:0 4px;min-height:20px;overflow:hidden;padding-top:6px}
 .note{position:relative;background:#fffdf5 repeating-linear-gradient(transparent 0 25px,#eee4cc 25px 26px);color:#2c1a12;padding:18px 16px 14px;margin:14px 8px;border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.3);font-weight:500;line-height:26px;transform:rotate(var(--r,-1deg));animation:slip .9s cubic-bezier(.2,.9,.3,1.1) both;white-space:pre-wrap;word-break:break-word}
 .note:before{content:"";position:absolute;top:-9px;left:50%;width:60px;height:18px;margin-left:-30px;background:rgba(216,185,122,.55);transform:rotate(-2deg)}
-.note .from{display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;line-height:24px;color:var(--red);margin-bottom:4px}
+.note .from{display:block;font-family:'Outfit',system-ui,sans-serif;font-size:21px;line-height:24px;color:var(--red);margin-bottom:4px}
 .note.mine{background-color:#eef4ec;margin-left:34px;--r:1.2deg}
 .note.mine .from{color:var(--green)}
 @keyframes slip{0%{transform:translateY(-70px) rotate(calc(var(--r,-1deg) * 4));opacity:0}60%{opacity:1}100%{transform:translateY(0) rotate(var(--r,-1deg))}}
 .idea{background:#fffaf1;border:1px solid #e2d3b4;border-radius:14px;padding:13px;margin-top:10px;color:var(--ink)}
-.idea b{color:var(--red);font-size:18px;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600}
+.idea b{color:var(--red);font-size:18px;font-family:'Outfit',system-ui,sans-serif;font-weight:600}
 .idea .pr{float:right;font-weight:700;color:var(--green)}
 .drum{font-size:48px;animation:shake .35s infinite;text-align:center}
 .revcard{background:linear-gradient(180deg,#fbf5ea,#f3e9d8);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(168,134,74,.45),0 12px 28px rgba(0,0,0,.3);border-radius:16px;padding:16px;margin:12px 0;text-align:center;animation:pop .6s cubic-bezier(.3,1.4,.5,1)}
-.revcard b{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px;color:var(--red)}
+.revcard b{font-family:'Outfit',system-ui,sans-serif;font-size:28px;color:var(--red)}
 .revcard i{font-style:normal;color:var(--gold2);font-weight:500;margin:0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
 a{color:var(--gold)}
 .hide{display:none!important}
@@ -115,7 +116,7 @@ a{color:var(--gold)}
 .leg{transform-box:fill-box;transform-origin:50% 0;animation:gal .45s ease-in-out infinite alternate}
 .leg.b{animation-direction:alternate-reverse}
 @keyframes gal{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
-.bubble{position:absolute;top:-34px;left:60px;background:#fbf5ea;color:#6b1f2e;font:italic 600 17px 'Cormorant Garamond',serif;padding:4px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;animation:say 9.5s ease-in-out infinite}
+.bubble{position:absolute;top:-34px;left:60px;background:#fbf5ea;color:#6b1f2e;font:600 15px 'Outfit',system-ui,sans-serif;padding:4px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;animation:say 9.5s ease-in-out infinite}
 .bubble:after{content:"";position:absolute;left:14px;bottom:-6px;border:6px solid transparent;border-top-color:#fbf5ea;border-bottom:0}
 @keyframes say{0%,8%{opacity:0;transform:translateY(6px)}14%,80%{opacity:1;transform:none}90%,100%{opacity:0}}
 .drop{position:absolute;top:-60px;animation:fall linear infinite}
@@ -134,13 +135,17 @@ a{color:var(--gold)}
 @keyframes wv{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){#scene *{animation-play-state:paused!important}}
 
-#music{position:fixed;left:14px;top:40px;z-index:30;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(36,8,15,.78);backdrop-filter:blur(6px);color:var(--cream);font:600 13px 'DM Sans',sans-serif;letter-spacing:.06em;padding:11px 15px;border-radius:99px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#music{position:fixed;left:14px;top:40px;z-index:30;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(36,8,15,.78);backdrop-filter:blur(6px);color:var(--cream);font:600 13px 'Outfit',sans-serif;letter-spacing:.06em;padding:11px 15px;border-radius:99px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 #music .ic{font-size:17px;display:inline-block}
 #music.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,185,122,.2),0 8px 20px rgba(0,0,0,.35)}
 #music.on .ic{animation:ring 1s ease-in-out infinite;transform-origin:50% 0}
 @keyframes ring{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 .sball{border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffff 0%,#eef3f8 45%,#bccbdd 100%);box-shadow:inset -6px -8px 14px rgba(120,150,190,.45),0 6px 16px rgba(0,0,0,.25);animation:spin 7s linear infinite;opacity:.95}
 @keyframes spin{to{transform:rotate(360deg)}}
+#flyer{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#flyer .fly{top:42vh;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.foot{position:relative;z-index:2;text-align:center;padding:6px 0 90px}
+.foot img{height:22px;opacity:.7}
 </style>
 </head>
 <body>
@@ -148,6 +153,7 @@ a{color:var(--gold)}
 <div id="lights"></div>
 <div id="scene"></div>
 <div id="app"></div>
+<div class="foot"><img src="capslock-logo.png" alt="Capslock"></div>
 <script>
 // ---------- christmas scene ----------
 (function(){
@@ -183,7 +189,6 @@ a{color:var(--gold)}
     <path d="M32 16Q38 -2 52 8L48 16Z" fill="#c62a40"/><rect x="32" y="13" width="17" height="4" rx="2" fill="#fff6e3"/><circle cx="54" cy="8" r="3.6" fill="#fff6e3"/>
     <circle cx="37" cy="17" r="1" fill="#111"/><circle cx="43" cy="17" r="1" fill="#111"/>
   </svg></div></div>`;
-  html+=fly;
   // falling gifts
   const gift=(c1,c2,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 30 30"><rect x="3" y="12" width="24" height="16" rx="2" fill="${c1}"/><rect x="1" y="8" width="28" height="6" rx="2" fill="${c1}" opacity=".9"/><rect x="13" y="8" width="4" height="20" fill="${c2}"/><path d="M15 8Q9 0 6 4Q4 8 15 8Q26 8 24 4Q21 0 15 8Z" fill="none" stroke="${c2}" stroke-width="2"/></svg>`;
   [[8,'#c62a40','#e6cd96',26,19,0],[30,'#2f6b4f','#f7efe2',22,23,6],[58,'#e6cd96','#c62a40',24,17,3],[80,'#8f2e42','#d8b97a',20,26,11],[92,'#3f6652','#e6cd96',22,21,8]].forEach(g=>{
@@ -216,6 +221,7 @@ a{color:var(--gold)}
     <defs><radialGradient id="shade" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#9fb3cc"/></radialGradient></defs>
   </svg>`;
   sc.innerHTML=html;
+  const fl=document.createElement('div');fl.id='flyer';fl.innerHTML=fly;document.body.appendChild(fl);
   const lines=['Ho ho ho!','Merry Christmas!','Shh… who is your match?','Have you been good?','Hint: wishlists help!','Gifts this way →'];
   let i=0;const b=document.getElementById('bubble');
   setInterval(()=>{i=(i+1)%lines.length;b.textContent=lines[i]},9500);
@@ -250,7 +256,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const rupees=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const prettyDate=d=>{if(!d)return'';const t=new Date(d+'T00:00:00');return isNaN(t)?d:t.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function logo(sub){return h('div',{class:'logo'},h('h1',null,'Secret Santa'),h('p',null,sub||'Shh · it\'s a secret'))}
+function logo(sub){return h('div',{class:'logo'},h('img',{src:'capslock-logo.png',alt:'Capslock'}),h('h1',null,'Capslock Secret Santa'),h('p',null,sub||'Shh · it\'s a secret'))}
 let cleanups=[];
 function resetView(){cleanups.forEach(f=>{try{f&&f()}catch(e){}});cleanups=[];app.replaceChildren()}
 
