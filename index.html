@@ -296,6 +296,9 @@ function poll(fn,cb,ms=4000){let stop=false,last='\u0000';
   run();const t=setInterval(run,ms);return()=>{stop=true;clearInterval(t)}}
 async function ai(mode,payload){const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,...payload})});
   if(!r.ok)throw new Error('ai');return r.json()}
+const rpc=(fn,args)=>sb('/rpc/'+fn,{method:'POST',body:args});
+const sha256hex=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const deviceToken=()=>{try{let t=localStorage.getItem('ss-device');if(!t){t=rnd(32);localStorage.setItem('ss-device',t)}return t}catch(e){return rnd(32)}};
 // host identity: no sign-in. Each event has a host secret kept in this browser (and in the host link).
 const HK='ss-host-events';
 const hostList=()=>{try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){return[]}};
@@ -332,12 +335,15 @@ function makeDraw(people,blocked){
 
 // ---------- routing ----------
 const MEHASH=/^#me-([a-z0-9]+)-([a-z0-9]+)-([a-z0-9]+)$/;
+const JOINHASH=/^#join-([a-z0-9]+)$/;
 const HOSTHASH=/^#host-([a-z0-9]+)-([a-z0-9]+)$/;
 async function route(){
   resetView();
   if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY){app.append(logo(),h('div',{class:'card'},h('h2',null,'Almost ready'),h('p',null,'Add your Supabase URL and publishable key to config.js, then redeploy.')));return}
   const m=location.hash.match(MEHASH);
   if(m)return renderMe(m[1],m[2],m[3]);
+  const jn=location.hash.match(JOINHASH);
+  if(jn)return renderJoin(jn[1]);
   const hh=location.hash.match(HOSTHASH);
   if(hh){try{const ev=await loadHostEvent(hh[1],hh[2]);if(ev){hostRemember(hh[1],hh[2]);history.replaceState(null,'',location.pathname);return renderEvent(ev)}}catch(e){}}
   renderHome();
@@ -386,7 +392,9 @@ function renderNew(){
       const idOf=n=>people.find(p=>p.name===n).pid;
       const secret=rnd(24);
       const ev={eid,secret,name:name.value.trim(),budget:bg,date:date.value,created:Date.now(),people,blocked:blocked.map(([a,b])=>idOf(a)+'|'+idOf(b)),drawn:false};
-      await putEvent({id:eid,name:ev.name,budget:bg,date:ev.date,status:'open',host_blob:await seal({people,blocked:ev.blocked,drawn:false,created:ev.created},secret)});
+      ev.openLink=true;
+      await putEvent({id:eid,name:ev.name,budget:bg,date:ev.date,status:'open',host_hash:await sha256hex(secret),host_blob:await seal({people,blocked:ev.blocked,drawn:false,created:ev.created,openLink:true},secret)});
+      await rpc('store_keys',{p_event:eid,p_secret:secret,p_keys:Object.fromEntries(people.map(p=>[p.pid,p.key]))});
       await putPeople(people.map(p=>({event_id:eid,id:p.pid,name:p.name,wishlist:[],sealed_to:'',sealed_from:''})));
       hostRemember(eid,secret);
       renderEvent(ev);
@@ -416,14 +424,25 @@ function renderEvent(ev){
     app.append(err,btn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
     return}
 
-  const links=h('div',{class:'card'},h('h2',null,'Secret links'),h('p',{class:'muted'},'Send each person their own link. Only they should open their own link. As host you can check all pairs with the HR view below.'));
+  const joinLink=`${ev.base||base}#join-${ev.eid}`;
+  const joinCard=ev.openLink?h('div',{class:'card green'},h('h2',null,'One link for everyone'),h('p',{style:'opacity:.9;margin:0 0 4px'},'Share this single link with all employees. Each person finds their own name and opens their gift.')):null;
+  if(joinCard){
+    const cnt=h('div',{class:'muted',style:'margin-top:10px'},'');
+    const jb=h('button',{class:'btn'},'Copy the shared link');
+    jb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(joinLink);jb.textContent='Copied ✓'}catch(e){jb.replaceWith(h('input',{readonly:'',value:joinLink,onfocus:x=>x.target.select()}))}setTimeout(()=>{jb.textContent='Copy the shared link'},1800)});
+    joinCard.append(jb,cnt);
+    rpc('claimed_ids',{p_event:ev.eid}).then(r=>{cnt.textContent=`${(r||[]).length} of ${ev.people.length} people have opened their gift`}).catch(()=>{});
+  }
+  const links=h('div',{class:'card'},h('h2',null,ev.openLink?'Individual links (optional)':'Secret links'),h('p',{class:'muted'},ev.openLink?'Only needed if someone cannot use the shared link.':'Send each person their own link. Only they should open their own link.'));
+  const rows=[];
   ev.people.forEach(p=>{
     const b=h('button',{class:'btn small green'},'Copy link');
     b.addEventListener('click',async()=>{
       try{await navigator.clipboard.writeText(linkOf(p));b.textContent='Copied ✓'}
       catch(e){b.replaceWith(h('input',{readonly:'',value:linkOf(p),onfocus:e=>e.target.select()}))}
       setTimeout(()=>{b.textContent='Copy link'},1800)});
-    links.append(h('div',{class:'person'},h('b',null,p.name),b))});
+    rows.push(h('div',{class:'person'},h('b',null,p.name),b))});
+  if(ev.openLink){links.append(h('details',null,h('summary',{class:'muted'},`Show all ${ev.people.length} links`),...rows))}else rows.forEach(r=>links.append(r));
   const baseIn=h('input',{value:ev.base||base,onchange:async e=>{ev.base=e.target.value.trim().split('#')[0];await saveHost(ev)}});
   links.append(h('details',{style:'margin-top:10px'},h('summary',{class:'muted'},'Links look wrong?'),h('p',{class:'muted'},'Paste this app\'s own web address here and copy again.'),baseIn));
   const stage=h('div');
@@ -437,7 +456,7 @@ function renderEvent(ev){
   const hrStage=h('div');
   const hr=h('button',{class:'btn ghost'},'HR view: who draws whom');
   hr.addEventListener('click',()=>hrView(ev,hrStage,hr));
-  app.append(links,hr,hrStage,rev,stage,redoBtn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
+  app.append(...(joinCard?[joinCard]:[]),links,hr,hrStage,rev,stage,redoBtn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
 }
 
 async function doDraw(ev,err,btn){
@@ -477,8 +496,15 @@ async function hrView(ev,stage,btn){
     const docs=Object.fromEntries((await getPeople(ev.eid)).map(d=>[d.id,d]));
     const rows=await Promise.all(ev.people.map(async p=>({from:p.name,to:(await unseal(docs[p.pid].sealedTo,p.key)).toName})));
     rows.sort((a,b)=>a.from.localeCompare(b.from));
-    const c=h('div',{class:'card'},h('h2',null,'HR view'),h('p',{class:'muted'},'Private to you. Employees are not told anything, and nothing changes until you press Reveal day.'));
-    rows.forEach(r=>c.append(h('div',{class:'person'},h('b',null,r.from),h('span',{class:'muted'},'gives to'),h('b',null,r.to))));
+    let claimedSet=new Set();try{claimedSet=new Set((await rpc('claimed_ids',{p_event:ev.eid}))||[])}catch(e){}
+    const byName=Object.fromEntries(ev.people.map(p=>[p.name,p]));
+    const c=h('div',{class:'card'},h('h2',null,'HR view'),h('p',{class:'muted'},'Private to you. Employees are not told anything, and nothing changes until you press Reveal day. If someone opened the wrong name, tap “reset” next to it.'));
+    rows.forEach(r=>{const pp=byName[r.from];const isC=pp&&claimedSet.has(pp.pid);
+      const rowEl=h('div',{class:'person',style:'flex-wrap:wrap'},h('b',null,r.from),h('span',{class:'muted'},'gives to'),h('b',null,r.to));
+      if(isC){const rb=h('button',{class:'btn small ghost',style:'color:var(--red);border-color:rgba(107,31,46,.4)'},'Opened · reset');
+        rb.addEventListener('click',async()=>{rb.disabled=true;try{await rpc('release_person',{p_event:ev.eid,p_person:pp.pid,p_secret:ev.secret});rb.textContent='Name released'}catch(e){rb.textContent='Could not reset';rb.disabled=false}});
+        rowEl.append(rb)}
+      c.append(rowEl)});
     stage.replaceChildren(c);btn.textContent='Hide HR view';
   }catch(e){stage.replaceChildren(h('div',{class:'err'},'Couldn\'t open the pairs. Please try again.'))}
   btn.disabled=false}
@@ -504,6 +530,38 @@ async function reveal(ev,stage){
     else{next.replaceWith(h('div',{class:'center disp',style:'font-size:30px;color:var(--gold)'},'Merry Christmas! 🎄'))}
   };
   next.textContent='Start the drumroll 🥁';next.addEventListener('click',show);
+}
+
+// ================= ONE SHARED LINK =================
+async function renderJoin(eid){
+  const claimKey='ss-claim-'+eid;
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(claimKey)||'null')}catch(e){}
+  if(saved&&saved.pid&&saved.key){resetView();return renderMe(eid,saved.pid,saved.key)}
+  app.append(logo('Find your name to open your gift'));
+  const box=h('div',null,h('div',{class:'card center'},h('h2',null,'One moment…')));app.append(box);
+  let ev,people,claimed;
+  try{ev=await getEvent(eid);people=await getPeople(eid);claimed=new Set((await rpc('claimed_ids',{p_event:eid}))||[])}
+  catch(e){box.replaceChildren(h('div',{class:'card'},h('h2',null,'Hmm…'),h('p',null,'We couldn\'t load this event. Please check the link with HR.')));return}
+  if(!ev){box.replaceChildren(h('div',{class:'card'},h('h2',null,'Hmm…'),h('p',null,'We can\'t find this event. Please check the link with HR.')));return}
+  if(!people.some(p=>p.sealedTo)){box.replaceChildren(h('div',{class:'card center'},h('h2',null,ev.name),h('div',{class:'hat',style:'font-size:64px'},'🎩'),h('p',null,'The names are still in the hat. Come back once HR has run the draw.')));return}
+  const free=people.filter(p=>!claimed.has(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
+  const search=h('input',{placeholder:'Type your name…',autocomplete:'off'});
+  const listEl=h('div',{style:'max-height:46vh;overflow:auto;margin-top:12px'}),msg=h('div',{class:'err hide'});
+  const paint=()=>{const q=search.value.trim().toLowerCase();
+    const rows=free.filter(p=>!q||p.name.toLowerCase().includes(q)).slice(0,80);
+    listEl.replaceChildren(...(rows.length?rows.map(p=>h('div',{class:'person'},h('b',null,p.name),h('button',{class:'btn small green',onclick:()=>confirmPick(p)},"That's me"))):[h('p',{class:'muted center'},'No unclaimed name matches. If yours is missing, it may already be opened — ask HR.')]))};
+  const confirmPick=p=>{
+    box.replaceChildren(h('div',{class:'card center'},h('h2',null,`Are you ${p.name}?`),h('p',{class:'muted'},'Once you pick, this name is locked to this phone and nobody else can open it. Pick only your own name!'),
+      h('button',{class:'btn red',onclick:()=>doClaim(p)},`Yes, I'm ${p.name}`),h('button',{class:'btn ghost',onclick:showList},'No, go back')))};
+  const doClaim=async p=>{
+    try{const key=await rpc('claim_person',{p_event:eid,p_person:p.id,p_token:deviceToken()});
+      try{localStorage.setItem(claimKey,JSON.stringify({pid:p.id,key}))}catch(e){}
+      resetView();renderMe(eid,p.id,key)}
+    catch(e){const t=String(e.message||e);
+      const m=t.includes('taken')?'That name was just opened by someone else. If that was not you, ask HR to reset it.':t.includes('already_claimed_other')?'This phone has already opened a name. Use the same phone, or ask HR if you picked the wrong one.':'Something went wrong. Please try again.';
+      showList();msg.textContent=m;msg.classList.remove('hide')}};
+  const showList=()=>{box.replaceChildren(h('div',{class:'card'},h('h2',null,ev.name),h('p',{class:'muted'},`Find yourself in the list, then tap “That's me”.`),search,msg,listEl));paint()};
+  search.addEventListener('input',paint);showList();
 }
 
 // ================= PARTICIPANT =================

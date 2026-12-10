@@ -47,3 +47,8 @@ create policy "people update" on people for update to anon using (true) with che
 
 create policy "msgs read"   on msgs for select to anon using (true);
 create policy "msgs insert" on msgs for insert to anon with check (char_length(text) <= 500);
+
+-- ---- One shared link (claim a name) ----
+-- Applied as migration "open_link_claims": events.host_hash, table person_keys (no anon access),
+-- and security-definer functions store_keys, claim_person, claimed_ids, release_person.
+-- See the Supabase project's migration history for the exact SQL.
