@@ -410,7 +410,7 @@ function renderEvent(ev){
     app.append(err,btn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
     return}
 
-  const links=h('div',{class:'card'},h('h2',null,'Secret links'),h('p',{class:'muted'},'Send each person their own link. Only they should open it — not even you can see who drew whom.'));
+  const links=h('div',{class:'card'},h('h2',null,'Secret links'),h('p',{class:'muted'},'Send each person their own link. Only they should open their own link. As host you can check all pairs with the HR view below.'));
   ev.people.forEach(p=>{
     const b=h('button',{class:'btn small green'},'Copy link');
     b.addEventListener('click',async()=>{
@@ -428,7 +428,10 @@ function renderEvent(ev){
   const hostLink=`${base}#host-${ev.eid}-${ev.secret}`;
   const hl=h('button',{class:'btn small ghost',style:'margin-top:12px',onclick:async e=>{try{await navigator.clipboard.writeText(hostLink);e.target.textContent='Host link copied ✓'}catch(_){e.target.replaceWith(h('input',{readonly:'',value:hostLink,onfocus:x=>x.target.select()}))}}},'Copy my host link (keep it private!)');
   links.append(hl);
-  app.append(links,rev,stage,redoBtn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
+  const hrStage=h('div');
+  const hr=h('button',{class:'btn ghost'},'HR view: who draws whom');
+  hr.addEventListener('click',()=>hrView(ev,hrStage,hr));
+  app.append(links,hr,hrStage,rev,stage,redoBtn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
 }
 
 async function doDraw(ev,err,btn){
@@ -456,10 +459,23 @@ async function doDraw(ev,err,btn){
   }catch(e){clearInterval(tick);ov.remove();btn.disabled=false;err.textContent='The draw couldn\'t be saved. Please try again.';err.classList.remove('hide');return}
   clearInterval(tick);
   ov.replaceChildren(h('h2',{style:'font-size:36px;color:var(--gold)'},'It\'s done! 🎉'),
-    giftBox(),h('p',{style:'max-width:300px'},'Everyone has a match. Nobody — not even you — can see who drew whom.'),
+    giftBox(),h('p',{style:'max-width:300px'},'Everyone has a match. Only you, as host, can see all the pairs (HR view).'),
     h('button',{class:'btn',style:'max-width:320px',onclick:()=>{ov.remove();renderEvent(ev)}},'Get the secret links'));
   setTimeout(()=>ov.querySelector('.gift')?.classList.add('open'),500);
 }
+
+async function hrView(ev,stage,btn){
+  if(stage.childNodes.length){stage.replaceChildren();btn.textContent='HR view: who draws whom';return}
+  btn.disabled=true;stage.replaceChildren(h('p',{class:'center muted'},'Unsealing…'));
+  try{
+    const docs=Object.fromEntries((await getPeople(ev.eid)).map(d=>[d.id,d]));
+    const rows=await Promise.all(ev.people.map(async p=>({from:p.name,to:(await unseal(docs[p.pid].sealedTo,p.key)).toName})));
+    rows.sort((a,b)=>a.from.localeCompare(b.from));
+    const c=h('div',{class:'card'},h('h2',null,'HR view'),h('p',{class:'muted'},'Private to you. Employees are not told anything, and nothing changes until you press Reveal day.'));
+    rows.forEach(r=>c.append(h('div',{class:'person'},h('b',null,r.from),h('span',{class:'muted'},'gives to'),h('b',null,r.to))));
+    stage.replaceChildren(c);btn.textContent='Hide HR view';
+  }catch(e){stage.replaceChildren(h('div',{class:'err'},'Couldn\'t open the pairs. Please try again.'))}
+  btn.disabled=false}
 
 async function reveal(ev,stage){
   stage.replaceChildren(h('p',{class:'center muted'},'Unwrapping the secrets…'));
