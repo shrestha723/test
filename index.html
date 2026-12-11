@@ -463,7 +463,7 @@ function renderEvent(ev){
   const hrStage=h('div');
   const hr=h('button',{class:'btn ghost'},'HR view: who draws whom');
   hr.addEventListener('click',()=>hrView(ev,hrStage,hr));
-  app.append(...(joinCard?[joinCard]:[]),links,hr,hrStage,rev,stage,redoBtn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
+  app.append(...(joinCard?[joinCard]:[]),links,hr,hrStage,stage,redoBtn,h('button',{class:'btn ghost',onclick:renderHome},'← All events'));
 }
 
 async function doDraw(ev,err,btn){
@@ -482,7 +482,7 @@ async function doDraw(ev,err,btn){
         return{p,r,thread,to:await seal({to:r.pid,toName:r.name,thread},p.key)}}));
       // receiver blobs
       for(const s of sealed){const giver=sealed.find(x=>x.r.pid===s.p.pid);
-        s.from=await seal({from:giver.p.name,thread:giver.thread},s.p.key)}
+        s.from=await seal({thread:giver.thread},s.p.key)}
       await putPeople(sealed.map(s=>({event_id:ev.eid,id:s.p.pid,name:s.p.name,sealed_to:s.to,sealed_from:s.from})));
       ev.drawn=true;await saveHost(ev);
       await patchEvent(ev.eid,{status:'drawn'});
@@ -505,7 +505,7 @@ async function hrView(ev,stage,btn){
     rows.sort((a,b)=>a.from.localeCompare(b.from));
     let claimedSet=new Set();try{claimedSet=new Set((await rpc('claimed_ids',{p_event:ev.eid}))||[])}catch(e){}
     const byName=Object.fromEntries(ev.people.map(p=>[p.name,p]));
-    const c=h('div',{class:'card'},h('h2',null,'HR view'),h('p',{class:'muted'},'Private to you. Employees are not told anything, and nothing changes until you press Reveal day. If someone opened the wrong name, tap “reset” next to it.'));
+    const c=h('div',{class:'card'},h('h2',null,'HR view'),h('p',{class:'muted'},'Private to you. Employees are not told anything. If someone opened the wrong name, tap “reset” next to it.'));
     rows.forEach(r=>{const pp=byName[r.from];const isC=pp&&claimedSet.has(pp.pid);
       const rowEl=h('div',{class:'person',style:'flex-wrap:wrap'},h('b',null,r.from),h('span',{class:'muted'},'gives to'),h('b',null,r.to));
       if(isC){const rb=h('button',{class:'btn small ghost',style:'color:var(--red);border-color:rgba(107,31,46,.4)'},'Opened · reset');
@@ -603,7 +603,6 @@ async function renderMe(eid,pid,key){
       parts.push(matchCard());
       parts.push(outCard());
     }
-    if(ev.status==='revealed'&&S.from)parts.unshift(h('div',{class:'card green center'},h('h2',null,'🎉 Reveal day!'),h('p',null,'Your Secret Santa was'),h('div',{class:'reveal-name',style:'color:var(--gold)'},S.from.from)));
     top.replaceChildren(...parts);
     if(S.from)top.append(inboxCard());
     top.append(wishlistCard());
